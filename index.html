@@ -255,6 +255,11 @@ form#pform{border:1px solid #2b3f63; background:#121c2b; border-radius:12px; pad
     <button class="btn hidden" id="btnApply" type="button">ثبّت التحديث</button>
     <button class="btn ghost hidden" id="btnRollback" type="button">رجوع للنسخة السابقة</button>
   </div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+    <span id="provNote" style="font-size:11.5px;color:var(--muted)">المزوّدون</span>
+    <button class="btn small" id="btnProvRefresh" type="button" style="margin-inline-start:auto">حدّث القائمة</button>
+  </div>
+  <div id="provStatus" style="font-size:11.5px;color:var(--muted);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere"></div>
   <div id="updOut"></div>
 </section>
 
@@ -266,19 +271,22 @@ form#pform{border:1px solid #2b3f63; background:#121c2b; border-radius:12px; pad
 /* =====================================================================
   التخزين — نفس مفاتيح 1.3.x عشان المساعدين والمفاتيح مايتفقدوش
   ===================================================================== */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const UPDATE_PUBKEY = '0ZlwCcc4gn7oOwFiD00uRdjENG6nbDdQ60PpRPkRpZw='; /* Ed25519 public key — the private key never ships */
 const UPDATE_MANIFEST = (new URLSearchParams(location.search).get('manifest')) || 'https://mahmoudabdo98.github.io/majlis/manifest.json';
 const KEY_P = 'majlis.v1.participants';
 const KEY_CAT = 'maestro.v1.catalogs';
 const KEY_ROUTE = 'maestro.v1.routing';
 const KEY_RUN = 'maestro.v1.run';
+const KEY_PROV = 'maestro.v1.providers';
 const REQUEST_TIMEOUT_MS = 120000;
 
 const state = {
   accounts: [],      // {id,name,provider,model,key,system,enabled}
   catalogs: {},      // {provider: {models:[{id,free}], ts}}
   routing: {},       // {kind: {provider, model}}
+  providers: null,   // {rev, date, list:[...]} من الملف الموقّع
+  provStatus: '',
   run: null,         // {text, kind, steps:[...], result, raws, ts, state}
   editingId: null,
   busy: false,
@@ -292,6 +300,7 @@ function load(){
   try { state.catalogs = JSON.parse(localStorage.getItem(KEY_CAT) || '{}') || {}; } catch(e){ state.catalogs = {}; }
   try { state.routing = JSON.parse(localStorage.getItem(KEY_ROUTE) || '{}') || {}; } catch(e){ state.routing = {}; }
   try { state.run = JSON.parse(localStorage.getItem(KEY_RUN) || 'null'); } catch(e){ state.run = null; }
+  try { state.providers = JSON.parse(localStorage.getItem(KEY_PROV) || 'null'); } catch(e){ state.providers = null; }
 }
 function saveP(){ try { localStorage.setItem(KEY_P, JSON.stringify(state.accounts)); } catch(e){ toast('مش قادر أحفظ — الذاكرة مليانة؟'); } }
 function saveCat(){ try { localStorage.setItem(KEY_CAT, JSON.stringify(state.catalogs)); } catch(e){} }
@@ -343,6 +352,7 @@ function modelFree(prov, id, raw){
     const p = parseFloat(raw.pricing.prompt), c = parseFloat(raw.pricing.completion);
     if (isFinite(p) && isFinite(c)) return p === 0 && c === 0;
   }
+  if (prov && prov.freePattern){ try { if (new RegExp(prov.freePattern, 'i').test(String(id))) return true; } catch(e){} }
   if (/:free$/i.test(String(id))) return true;
   return prov.tier === 'free';
 }
@@ -357,243 +367,239 @@ function normModels(prov, arr){
   return out;
 }
 
-function openaiLike(cfg){
-  return {
-    id: cfg.id, tier: cfg.tier || 'free', label: cfg.label, keyUrl: cfg.keyUrl, keyNote: cfg.keyNote, freeNote: cfg.freeNote,
-    defaultModel: cfg.defaultModel, suggest: cfg.suggest || [], chatUrl: cfg.chatUrl, modelsUrl: cfg.modelsUrl,
-    extraHeaders: cfg.extraHeaders || {},
-    headers(key){ return Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, this.extraHeaders); },
-    async listModels(key){
-      const r = await fetch(this.modelsUrl, { headers: this.headers(key) });
-      const j = await readJson(r);
-      if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-      const arr = j.data || j.models || [];
-      return normModels(this, arr);
-    },
-    async chat(o){
-      const msgs = [];
-      if (o.system) msgs.push({ role: 'system', content: o.system });
-      for (const m of o.messages) msgs.push({ role: m.role, content: m.content });
-      const body = { model: o.model, messages: msgs, temperature: 0.7, max_tokens: cfg.maxTokens || 2000 };
-      if (cfg.extraBody) Object.assign(body, cfg.extraBody);
-      const r = await fetch(this.chatUrl, { method: 'POST', headers: this.headers(o.key), body: JSON.stringify(body), signal: o.signal });
-      const j = await readJson(r);
-      if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-      const c = j.choices && j.choices[0];
-      const text = ((c && c.message && c.message.content) || (c && c.text) || '').trim();
-      if (!text){
-        const fr = c && c.finish_reason;
-        throw new Error(fr && fr !== 'stop' ? 'الموديل وقف قبل ما يكتب (' + fr + ').' : 'المزوّد رجّع رد فاضي.');
-      }
-      return text;
-    }
-  };
+/* =====================================================================
+  سجل المزوّدين
+  القائمة الاحتياطية دي جوه الكود. الملف الموقّع providers.json بيضيف
+  عليها أو يعدّل فيها من غير ما ننشر صفحة جديدة.
+  ===================================================================== */
+const BUILTIN_PROVIDERS = [
+  { id:'gemini', label:'Google Gemini', adapter:'gemini', auth:'query', tier:'free',
+    baseUrl:'https://generativelanguage.googleapis.com/v1beta', modelsPath:'/models',
+    keyUrl:'https://aistudio.google.com/apikey', keyNote:'المفتاح من Google AI Studio (مجاني).',
+    freeNote:'طبقة مجانية بحدود استخدام يومية.',
+    defaultModel:'gemini-3.5-flash-lite',
+    suggest:['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite','gemini-3.1-pro-preview'] },
+
+  { id:'anthropic', label:'Anthropic (Claude)', adapter:'anthropic', auth:'x-api-key', tier:'paid',
+    baseUrl:'https://api.anthropic.com', chatPath:'/v1/messages', modelsPath:'/v1/models',
+    extraHeaders:{ 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+    keyUrl:'https://console.anthropic.com/settings/keys', keyNote:'مفتاح Anthropic من الكونسول — مدفوع.',
+    freeNote:'مدفوع — مفيش طبقة مجانية للـ API.', defaultModel:'', suggest:[] },
+
+  { id:'groq', label:'Groq', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://api.groq.com/openai/v1',
+    keyUrl:'https://console.groq.com/keys', keyNote:'المفتاح من Groq Console (مجاني).',
+    freeNote:'طبقة مجانية بسرعة عالية.',
+    defaultModel:'openai/gpt-oss-120b',
+    suggest:['openai/gpt-oss-120b','openai/gpt-oss-20b','llama-3.3-70b-versatile','llama-3.1-8b-instant'] },
+
+  { id:'openrouter', label:'OpenRouter', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://openrouter.ai/api/v1', extraHeaders:{ 'X-Title':'Maestro' }, freePattern:':free$',
+    keyUrl:'https://openrouter.ai/keys', keyNote:'المفتاح من OpenRouter (مجاني، وفيه موديلات :free).',
+    freeNote:'الموديلات اللي آخرها :free مجانية.',
+    defaultModel:'z-ai/glm-5.3:free',
+    suggest:['z-ai/glm-5.3:free','google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free','prime-intellect/intellect-4:free'] },
+
+  { id:'mistral', label:'Mistral', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://api.mistral.ai/v1',
+    keyUrl:'https://console.mistral.ai/api-keys', keyNote:'المفتاح من Mistral Console.',
+    freeNote:'فيه خطة مجانية بحدود استخدام.',
+    defaultModel:'mistral-medium-latest',
+    suggest:['mistral-medium-latest','mistral-large-latest','mistral-small-latest','ministral-8b-latest'] },
+
+  { id:'deepseek', label:'DeepSeek', adapter:'openai', auth:'bearer', tier:'paid',
+    baseUrl:'https://api.deepseek.com/v1',
+    keyUrl:'https://platform.deepseek.com/api_keys', keyNote:'المفتاح من منصة DeepSeek.',
+    freeNote:'مدفوع بالاستخدام — لازم يكون فيه رصيد في الحساب.',
+    defaultModel:'deepseek-flash', suggest:['deepseek-flash','deepseek-v4-pro'] },
+
+  { id:'cerebras', label:'Cerebras', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://api.cerebras.ai/v1',
+    keyUrl:'https://cloud.cerebras.ai/', keyNote:'المفتاح من Cerebras Cloud — فيه طبقة تجريبية مجانية (Free Trial).',
+    freeNote:'طبقة تجريبية مجانية بحدود استخدام.',
+    defaultModel:'gpt-oss-120b', suggest:['gpt-oss-120b','qwen-3.8-27b','inkling-2-small'] },
+
+  { id:'together', label:'Together AI', adapter:'openai', auth:'bearer', tier:'paid',
+    baseUrl:'https://api.together.ai/v1',
+    keyUrl:'https://api.together.ai/settings/api-keys', keyNote:'المفتاح من Together AI Console — مدفوع: أقل شحنة 5 دولار.',
+    freeNote:'مدفوع بالاستخدام (أقل شحنة 5 دولار).',
+    defaultModel:'Qwen/Qwen3.5-9B',
+    suggest:['Qwen/Qwen3.5-9B','deepseek-ai/DeepSeek-V4.1-Flash','Prism-ML/Ternary-Bonsai-27B'] },
+
+  { id:'huggingface', label:'Hugging Face', adapter:'openai', auth:'bearer', tier:'paid',
+    baseUrl:'https://router.huggingface.co/v1',
+    keyUrl:'https://huggingface.co/settings/tokens', keyNote:'توكن Hugging Face (fine-grained بصلاحية Inference Providers) — مدفوع: لازم تشتري كريديت.',
+    freeNote:'مدفوع — الحساب المجاني مبقاش له رصيد شهري؛ لازم تشتري كريديت.',
+    defaultModel:'meta-models/Muse-Glimmer-1.5-30B',
+    suggest:['meta-models/Muse-Glimmer-1.5-30B','deepseek-ai/DeepSeek-V4.1-Flash-1017'] },
+
+  { id:'openai', label:'OpenAI', adapter:'openai', auth:'bearer', tier:'paid',
+    baseUrl:'https://api.openai.com/v1',
+    keyUrl:'https://platform.openai.com/api-keys', keyNote:'مفتاح OpenAI من المنصة — مدفوع.',
+    freeNote:'مدفوع — مفيش طبقة مجانية للـ API، المفتاح بيتحاسب بالاستخدام.',
+    defaultModel:'', suggest:[] },
+
+  { id:'xai', label:'xAI (Grok)', adapter:'openai', auth:'bearer', tier:'paid',
+    baseUrl:'https://api.grok.com/v1',
+    keyUrl:'https://console.x.ai', keyNote:'مفتاح xAI من الكونسول — مدفوع.',
+    freeNote:'مدفوع — لازم رصيد في حساب xAI.',
+    defaultModel:'grok-4.7', suggest:['grok-4.7','grok-4'] },
+
+  { id:'qwen', label:'Qwen (Alibaba)', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+    keyUrl:'https://modelstudio.console.alibabacloud.com/', keyNote:'مفتاح DashScope من Alibaba Model Studio (منطقة سنغافورة).',
+    freeNote:'حصة مجانية للحساب الجديد في سنغافورة، وبعد ما تخلص بيبقى مدفوع.',
+    defaultModel:'qwen4-max', suggest:['qwen4-max','qwen3.8-max'] },
+
+  { id:'cohere', label:'Cohere', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://api.cohere.ai/compatibility/v1',
+    keyUrl:'https://dashboard.cohere.com/api-keys', keyNote:'مفتاح Cohere التجريبي مجاني؛ الإنتاجي مدفوع.',
+    freeNote:'المفتاح التجريبي مجاني بحدود استخدام (~1000 نداء/شهر)، وبعده مفتاح إنتاجي مدفوع.',
+    defaultModel:'', suggest:[] },
+
+  { id:'ovh', label:'OVH AI Endpoints', adapter:'openai', auth:'bearer', tier:'free',
+    baseUrl:'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',
+    keyUrl:'https://endpoints.ai.cloud.ovh.net/', keyNote:'توكن من OVH AI Endpoints (kepler) — فيه موديلات مجانية.',
+    freeNote:'فيه موديلات بسعر Free في كتالوج OVH AI Endpoints.',
+    defaultModel:'', suggest:[] }
+];
+
+const ADAPTERS = ['openai', 'anthropic', 'gemini'];
+
+function authHeaders(prov, key){
+  const h = { 'Content-Type': 'application/json' };
+  Object.assign(h, prov.extraHeaders || {});
+  if (prov.auth === 'x-api-key') h['x-api-key'] = key;
+  else if (prov.auth !== 'query') h['Authorization'] = 'Bearer ' + key;
+  return h;
 }
 
-const gemini = {
-  id: 'gemini', tier: 'free', label: 'Google Gemini',
-  keyUrl: 'https://aistudio.google.com/apikey',
-  keyNote: 'المفتاح من Google AI Studio (مجاني).',
-  freeNote: 'طبقة مجانية بحدود استخدام يومية.',
-  defaultModel: 'gemini-3.5-flash-lite',
-  suggest: ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.1-pro-preview'],
-  async listModels(key){
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
-    const j = await readJson(r);
-    if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-    const arr = (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1)
-      .map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean);
-    return normModels(this, arr);
-  },
-  async chat(o){
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(o.model) + ':generateContent?key=' + encodeURIComponent(o.key);
-    const contents = [];
-    for (const m of o.messages){
-      const role = m.role === 'assistant' ? 'model' : 'user';
-      const last = contents[contents.length - 1];
-      if (last && last.role === role) last.parts[0].text += '\n\n' + m.content;
-      else contents.push({ role: role, parts: [{ text: m.content }] });
+function makeProvider(cfg){
+  const prov = {
+    id: String(cfg.id), label: cfg.label || String(cfg.id), adapter: cfg.adapter || 'openai',
+    auth: cfg.auth || (cfg.adapter === 'gemini' ? 'query' : (cfg.adapter === 'anthropic' ? 'x-api-key' : 'bearer')),
+    tier: cfg.tier === 'paid' ? 'paid' : 'free',
+    baseUrl: String(cfg.baseUrl || '').replace(/\/+$/, ''),
+    chatPath: cfg.chatPath || '/chat/completions',
+    modelsPath: cfg.modelsPath || '/models',
+    extraHeaders: cfg.extraHeaders || {},
+    freePattern: cfg.freePattern || '',
+    maxTokens: cfg.maxTokens || 2000,
+    keyUrl: cfg.keyUrl || '', keyNote: cfg.keyNote || '', freeNote: cfg.freeNote || '',
+    defaultModel: cfg.defaultModel || '', suggest: Array.isArray(cfg.suggest) ? cfg.suggest.slice() : []
+  };
+
+  prov.listModels = async function(key){
+    let url, opt;
+    if (prov.adapter === 'gemini'){
+      url = prov.baseUrl + prov.modelsPath + '?key=' + encodeURIComponent(key);
+      opt = { headers: authHeaders(prov, key) };
+    } else if (prov.adapter === 'anthropic'){
+      url = prov.baseUrl + prov.modelsPath + (prov.modelsPath.indexOf('?') > -1 ? '&' : '?') + 'limit=1000';
+      opt = { headers: authHeaders(prov, key) };
+    } else {
+      url = prov.baseUrl + prov.modelsPath;
+      opt = { headers: authHeaders(prov, key) };
     }
-    if (!contents.length) throw new Error('مفيش رسالة تتبعت.');
-    if (contents[0].role === 'model') contents.unshift({ role: 'user', parts: [{ text: '(بداية المحادثة)' }] });
-    const body = { contents: contents };
-    if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: o.signal });
+    const r = await fetch(url, opt);
     const j = await readJson(r);
     if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-    const cand = j.candidates && j.candidates[0];
-    if (!cand){ const br = j.promptFeedback && j.promptFeedback.blockReason; throw new Error(br ? ('الطلب اتحجب: ' + br) : 'المزوّد رجّع رد فاضي.'); }
-    const parts = (cand.content && cand.content.parts) || [];
-    const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
-    if (!text) throw new Error(cand.finishReason && cand.finishReason !== 'STOP' ? 'الموديل وقف قبل ما يكتب (' + cand.finishReason + ').' : 'رد فاضي.');
+    let arr;
+    if (prov.adapter === 'gemini') arr = (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1)
+      .map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean);
+    else arr = j.data || j.models || [];
+    return normModels(prov, arr);
+  };
+
+  prov.chat = async function(o){
+    if (prov.adapter === 'gemini'){
+      const url = prov.baseUrl + '/models/' + encodeURIComponent(o.model) + ':generateContent?key=' + encodeURIComponent(o.key);
+      const contents = [];
+      for (const m of o.messages){
+        const role = m.role === 'assistant' ? 'model' : 'user';
+        const last = contents[contents.length - 1];
+        if (last && last.role === role) last.parts[0].text += '\n\n' + m.content;
+        else contents.push({ role: role, parts: [{ text: m.content }] });
+      }
+      if (!contents.length) throw new Error('مفيش رسالة تتبعت.');
+      if (contents[0].role === 'model') contents.unshift({ role: 'user', parts: [{ text: '(بداية المحادثة)' }] });
+      const body = { contents: contents };
+      if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
+      const r = await fetch(url, { method: 'POST', headers: authHeaders(prov, o.key), body: JSON.stringify(body), signal: o.signal });
+      const j = await readJson(r);
+      if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
+      const cand = j.candidates && j.candidates[0];
+      if (!cand){ const br = j.promptFeedback && j.promptFeedback.blockReason; throw new Error(br ? ('الطلب اتحجب: ' + br) : 'المزوّد رجّع رد فاضي.'); }
+      const parts = (cand.content && cand.content.parts) || [];
+      const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+      if (!text) throw new Error(cand.finishReason && cand.finishReason !== 'STOP' ? 'الموديل وقف قبل ما يكتب (' + cand.finishReason + ').' : 'رد فاضي.');
+      return text;
+    }
+    if (prov.adapter === 'anthropic'){
+      const msgs = o.messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
+      const body = { model: o.model, max_tokens: prov.maxTokens, messages: msgs };
+      if (o.system) body.system = o.system;
+      const r = await fetch(prov.baseUrl + prov.chatPath, { method: 'POST', headers: authHeaders(prov, o.key), body: JSON.stringify(body), signal: o.signal });
+      const j = await readJson(r);
+      if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
+      const text = (j.content || []).filter(c => c.type === 'text').map(c => c.text || '').join('').trim();
+      if (!text) throw new Error('المزوّد رجّع رد فاضي.');
+      return text;
+    }
+    const msgs = [];
+    if (o.system) msgs.push({ role: 'system', content: o.system });
+    for (const m of o.messages) msgs.push({ role: m.role, content: m.content });
+    const body = { model: o.model, messages: msgs, temperature: 0.7, max_tokens: prov.maxTokens };
+    const r = await fetch(prov.baseUrl + prov.chatPath, { method: 'POST', headers: authHeaders(prov, o.key), body: JSON.stringify(body), signal: o.signal });
+    const j = await readJson(r);
+    if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
+    const c = j.choices && j.choices[0];
+    const text = ((c && c.message && c.message.content) || (c && c.text) || '').trim();
+    if (!text){
+      const fr = c && c.finish_reason;
+      throw new Error(fr && fr !== 'stop' ? 'الموديل وقف قبل ما يكتب (' + fr + ').' : 'المزوّد رجّع رد فاضي.');
+    }
     return text;
-  }
-};
+  };
 
-const anthropic = {
-  id: 'anthropic', tier: 'paid', label: 'Anthropic (Claude)',
-  keyUrl: 'https://console.anthropic.com/settings/keys',
-  keyNote: 'مفتاح Anthropic من الكونسول — مدفوع.',
-  freeNote: 'مدفوع — مفيش طبقة مجانية للـ API.',
-  defaultModel: '', suggest: [],
-  headers(key){
-    return { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
-  },
-  async listModels(key){
-    const r = await fetch('https://api.anthropic.com/v1/models?limit=1000', { headers: this.headers(key) });
-    const j = await readJson(r);
-    if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-    return normModels(this, (j.data || []).map(m => m.id));
-  },
-  async chat(o){
-    const msgs = o.messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
-    const body = { model: o.model, max_tokens: 2000, messages: msgs };
-    if (o.system) body.system = o.system;
-    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: this.headers(o.key), body: JSON.stringify(body), signal: o.signal });
-    const j = await readJson(r);
-    if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-    const text = (j.content || []).filter(c => c.type === 'text').map(c => c.text || '').join('').trim();
-    if (!text) throw new Error('المزوّد رجّع رد فاضي.');
-    return text;
-  }
-};
+  return prov;
+}
 
-const PROVIDERS = {
-  gemini: gemini,
-  anthropic: anthropic,
+/* بنقبل بس اللي شكله سليم: https، مزوّد معروف، ومفاتيح أساسية موجودة */
+function cleanProvider(cfg){
+  if (!cfg || typeof cfg !== 'object') return null;
+  const id = String(cfg.id || '').trim();
+  if (!/^[a-z0-9_-]{2,32}$/i.test(id)) return null;
+  if (ADAPTERS.indexOf(cfg.adapter) === -1) return null;
+  const baseUrl = String(cfg.baseUrl || '');
+  if (!/^https:\/\/[^\s]+$/i.test(baseUrl)) return null;
+  const out = Object.assign({}, cfg, { id: id, baseUrl: baseUrl });
+  if (typeof out.extraHeaders !== 'object' || !out.extraHeaders) out.extraHeaders = {};
+  if (!Array.isArray(out.suggest)) out.suggest = [];
+  return out;
+}
 
-  groq: openaiLike({
-    id: 'groq', tier: 'free', label: 'Groq',
-    keyUrl: 'https://console.groq.com/keys',
-    keyNote: 'المفتاح من Groq Console (مجاني).',
-    freeNote: 'طبقة مجانية بسرعة عالية.',
-    defaultModel: 'openai/gpt-oss-120b',
-    suggest: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
-    chatUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    modelsUrl: 'https://api.groq.com/openai/v1/models'
-  }),
+let PROVIDERS = {};
+let PROVIDER_ORDER = [];
 
-  openrouter: openaiLike({
-    id: 'openrouter', tier: 'free', label: 'OpenRouter',
-    keyUrl: 'https://openrouter.ai/keys',
-    keyNote: 'المفتاح من OpenRouter (مجاني، وفيه موديلات :free).',
-    freeNote: 'الموديلات اللي آخرها :free مجانية.',
-    defaultModel: 'z-ai/glm-5.3:free',
-    suggest: ['z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'prime-intellect/intellect-4:free'],
-    chatUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    modelsUrl: 'https://openrouter.ai/api/v1/models',
-    extraHeaders: { 'X-Title': 'Maestro' }
-  }),
+function rebuildProviders(){
+  const map = Object.create(null);
+  const order = [];
+  const add = (cfg) => {
+    const clean = cleanProvider(cfg);
+    if (!clean) return;
+    if (!map[clean.id]) order.push(clean.id);
+    map[clean.id] = makeProvider(Object.assign({}, map[clean.id] ? map[clean.id] : {}, clean));
+  };
+  BUILTIN_PROVIDERS.forEach(add);
+  const remote = state.providers && state.providers.list;
+  if (Array.isArray(remote)) remote.forEach(add);
+  PROVIDERS = map;
+  PROVIDER_ORDER = order;
+  return map;
+}
 
-  mistral: openaiLike({
-    id: 'mistral', tier: 'free', label: 'Mistral',
-    keyUrl: 'https://console.mistral.ai/api-keys',
-    keyNote: 'المفتاح من Mistral Console.',
-    freeNote: 'فيه خطة مجانية بحدود استخدام.',
-    defaultModel: 'mistral-medium-latest',
-    suggest: ['mistral-medium-latest', 'mistral-large-latest', 'mistral-small-latest', 'ministral-8b-latest'],
-    chatUrl: 'https://api.mistral.ai/v1/chat/completions',
-    modelsUrl: 'https://api.mistral.ai/v1/models'
-  }),
-
-  deepseek: openaiLike({
-    id: 'deepseek', tier: 'paid', label: 'DeepSeek',
-    keyUrl: 'https://platform.deepseek.com/api_keys',
-    keyNote: 'المفتاح من منصة DeepSeek.',
-    freeNote: 'مدفوع بالاستخدام — لازم يكون فيه رصيد في الحساب.',
-    defaultModel: 'deepseek-flash',
-    suggest: ['deepseek-flash', 'deepseek-v4-pro'],
-    chatUrl: 'https://api.deepseek.com/v1/chat/completions',
-    modelsUrl: 'https://api.deepseek.com/v1/models'
-  }),
-
-  cerebras: openaiLike({
-    id: 'cerebras', tier: 'free', label: 'Cerebras',
-    keyUrl: 'https://cloud.cerebras.ai/',
-    keyNote: 'المفتاح من Cerebras Cloud — فيه طبقة تجريبية مجانية (Free Trial).',
-    freeNote: 'طبقة تجريبية مجانية بحدود استخدام.',
-    defaultModel: 'gpt-oss-120b',
-    suggest: ['gpt-oss-120b', 'qwen-3.8-27b', 'inkling-2-small'],
-    chatUrl: 'https://api.cerebras.ai/v1/chat/completions',
-    modelsUrl: 'https://api.cerebras.ai/v1/models'
-  }),
-
-  together: openaiLike({
-    id: 'together', tier: 'paid', label: 'Together AI',
-    keyUrl: 'https://api.together.ai/settings/api-keys',
-    keyNote: 'المفتاح من Together AI Console — مدفوع: أقل شحنة 5 دولار.',
-    freeNote: 'مدفوع بالاستخدام (أقل شحنة 5 دولار).',
-    defaultModel: 'Qwen/Qwen3.5-9B',
-    suggest: ['Qwen/Qwen3.5-9B', 'deepseek-ai/DeepSeek-V4.1-Flash', 'Prism-ML/Ternary-Bonsai-27B'],
-    chatUrl: 'https://api.together.ai/v1/chat/completions',
-    modelsUrl: 'https://api.together.ai/v1/models'
-  }),
-
-  huggingface: openaiLike({
-    id: 'huggingface', tier: 'paid', label: 'Hugging Face',
-    keyUrl: 'https://huggingface.co/settings/tokens',
-    keyNote: 'توكن Hugging Face (fine-grained بصلاحية Inference Providers) — مدفوع: لازم تشتري كريديت.',
-    freeNote: 'مدفوع — الحساب المجاني مبقاش له رصيد شهري؛ لازم تشتري كريديت.',
-    defaultModel: 'meta-models/Muse-Glimmer-1.5-30B',
-    suggest: ['meta-models/Muse-Glimmer-1.5-30B', 'deepseek-ai/DeepSeek-V4.1-Flash-1017'],
-    chatUrl: 'https://router.huggingface.co/v1/chat/completions',
-    modelsUrl: 'https://router.huggingface.co/v1/models'
-  }),
-
-  openai: openaiLike({
-    id: 'openai', tier: 'paid', label: 'OpenAI',
-    keyUrl: 'https://platform.openai.com/api-keys',
-    keyNote: 'مفتاح OpenAI من المنصة — مدفوع.',
-    freeNote: 'مدفوع — مفيش طبقة مجانية للـ API، المفتاح بيتحاسب بالاستخدام.',
-    defaultModel: '', suggest: [],
-    chatUrl: 'https://api.openai.com/v1/chat/completions',
-    modelsUrl: 'https://api.openai.com/v1/models'
-  }),
-
-  xai: openaiLike({
-    id: 'xai', tier: 'paid', label: 'xAI (Grok)',
-    keyUrl: 'https://console.x.ai',
-    keyNote: 'مفتاح xAI من الكونسول — مدفوع.',
-    freeNote: 'مدفوع — لازم رصيد في حساب xAI.',
-    defaultModel: 'grok-4.7',
-    suggest: ['grok-4.7', 'grok-4'],
-    chatUrl: 'https://api.grok.com/v1/chat/completions',
-    modelsUrl: 'https://api.grok.com/v1/models'
-  }),
-
-  qwen: openaiLike({
-    id: 'qwen', tier: 'free', label: 'Qwen (Alibaba)',
-    keyUrl: 'https://modelstudio.console.alibabacloud.com/',
-    keyNote: 'مفتاح DashScope من Alibaba Model Studio (منطقة سنغافورة).',
-    freeNote: 'حصة مجانية للحساب الجديد في سنغافورة، وبعد ما تخلص بيبقى مدفوع.',
-    defaultModel: 'qwen4-max',
-    suggest: ['qwen4-max', 'qwen3.8-max'],
-    chatUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
-    modelsUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models'
-  }),
-
-  cohere: openaiLike({
-    id: 'cohere', tier: 'free', label: 'Cohere',
-    keyUrl: 'https://dashboard.cohere.com/api-keys',
-    keyNote: 'مفتاح Cohere التجريبي مجاني؛ الإنتاجي مدفوع.',
-    freeNote: 'المفتاح التجريبي مجاني بحدود استخدام (~1000 نداء/شهر)، وبعده مفتاح إنتاجي مدفوع.',
-    defaultModel: '', suggest: [],
-    chatUrl: 'https://api.cohere.ai/compatibility/v1/chat/completions',
-    modelsUrl: 'https://api.cohere.ai/compatibility/v1/models'
-  }),
-
-  ovh: openaiLike({
-    id: 'ovh', tier: 'free', label: 'OVH AI Endpoints',
-    keyUrl: 'https://endpoints.ai.cloud.ovh.net/',
-    keyNote: 'توكن من OVH AI Endpoints (kepler) — فيه موديلات مجانية.',
-    freeNote: 'فيه موديلات بسعر Free في كتالوج OVH AI Endpoints.',
-    defaultModel: '', suggest: [],
-    chatUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
-    modelsUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models'
-  })
-};
-
-const providerOf = (id) => PROVIDERS[id] || PROVIDERS.gemini;
+const providerOf = (id) => PROVIDERS[id] || PROVIDERS.gemini || PROVIDERS[PROVIDER_ORDER[0]] || null;
 const readyAccounts = () => state.accounts.filter(a => a.enabled && a.key);
 const acctForProvider = (pid) => readyAccounts().filter(a => a.provider === pid);
 const hasProvider = (pid) => acctForProvider(pid).length > 0;
@@ -1042,8 +1048,9 @@ async function testAccount(a, btn){
 function fillProviderSelect(){
   const sel = $('#f-provider');
   sel.innerHTML = '';
-  Object.keys(PROVIDERS).forEach(id => {
-    const o = el('option', null, PROVIDERS[id].label + (PROVIDERS[id].tier === 'paid' ? ' · مفتاح مدفوع' : ' · مجاني'));
+  PROVIDER_ORDER.forEach(id => {
+    const prov = providerOf(id);
+    const o = el('option', null, prov.label + (prov.tier === 'paid' ? ' · مفتاح مدفوع' : ' · مجاني'));
     o.value = id; sel.appendChild(o);
   });
 }
@@ -1067,7 +1074,7 @@ function startAdd(providerId){
   state.editingId = null;
   $('#pform').classList.remove('hidden');
   $('#f-name').value = '';
-  const pid = providerId || Object.keys(PROVIDERS)[0];
+  const pid = providerId || PROVIDER_ORDER[0];
   $('#f-provider').value = pid;
   onProviderChange();
   $('#f-model').value = providerOf(pid).defaultModel || '';
@@ -1266,6 +1273,71 @@ function autoLabel(k){
 }
 
 /* =====================================================================
+  سجل المزوّدين الموقّع — providers.json + providers.sig
+  نفس انضباط الصفحة: بصمة + توقيع Ed25519. أي ملف مش متوقّع بيترمي،
+  وآخر نسخة سليمة بتفضل شغّالة.
+  ===================================================================== */
+function providersBase(){
+  const q = new URLSearchParams(location.search).get('providers');
+  if (q) return q;
+  try { return new URL('providers.json', new URL(UPDATE_MANIFEST, location.href)).href; } catch(e){ return 'providers.json'; }
+}
+async function refreshProviders(urlOverride){
+  const url = urlOverride || providersBase();
+  const sigUrl = url.indexOf('.json') > -1 ? url.replace('.json', '.sig') : url + '.sig';
+  const bust = (u) => u + (u.indexOf('?') > -1 ? '&' : '?') + 't=' + Date.now();
+  try {
+    const rs = await Promise.all([fetch(bust(url), { cache: 'no-store' }), fetch(bust(sigUrl), { cache: 'no-store' })]);
+    const jr = rs[0], sr = rs[1];
+    if (jr.status === 404){
+      state.provStatus = 'مفيش ملف مزوّدين على السيرفر — شغّال على القائمة المدمجة.';
+      renderProvNote();
+      return { status: 'none' };
+    }
+    if (!jr.ok || !sr.ok) throw new Error('مش لاقي ملف المزوّدين (' + jr.status + '/' + sr.status + ').');
+    const text = await jr.text();
+    const sig = await sr.json();
+    if (!sig || !sig.sig || !sig.sha256) throw new Error('التوقيع ناقص.');
+    const hash = await sha256Hex(text);
+    if (String(sig.sha256).toLowerCase() !== hash) throw new Error('البصمة مش مطابقة — الملف اتغير بعد التوقيع.');
+    let doc;
+    try { doc = JSON.parse(text); } catch(e){ throw new Error('الملف مش JSON سليم.'); }
+    const rev = parseInt(doc && doc.rev, 10);
+    if (!doc || !Array.isArray(doc.providers) || !(rev > 0)) throw new Error('الملف ناقص بيانات.');
+    const ok = await verifySig('v1|providers|' + rev + '|' + hash, sig.sig);
+    if (!ok) throw new Error('التوقيع غلط — الملف مش من المالك.');
+    if (state.providers && rev <= state.providers.rev){
+      state.provStatus = 'السجل محدّث (إصدار ' + state.providers.rev + ').';
+      renderProvNote();
+      return { status: 'same' };
+    }
+    state.providers = { rev: rev, date: doc.date || '', list: doc.providers, ts: Date.now() };
+    try { localStorage.setItem(KEY_PROV, JSON.stringify(state.providers)); } catch(e){}
+    state.provStatus = 'اتحدّث السجل: إصدار ' + rev + ' · ' + doc.providers.length + ' مزوّد في الملف.';
+    afterProvidersChange();
+    return { status: 'updated', rev: rev };
+  } catch(e){
+    state.provStatus = '✕ ' + ((e && e.message) || 'مش قادر أجيب سجل المزوّدين') + ' — شغّال على ' + (state.providers ? 'آخر نسخة سليمة' : 'القائمة المدمجة') + '.';
+    renderProvNote();
+    return { status: 'error', message: state.provStatus };
+  }
+}
+function afterProvidersChange(){
+  rebuildProviders();
+  fillProviderSelect();
+  if ($('#plist')) renderPanel();
+  renderProvNote();
+  if (state.run && state.run.state === 'planned') doPlan();
+}
+function renderProvNote(){
+  const n = $('#provNote'); if (!n) return;
+  const r = state.providers;
+  const base = (r && r.rev) ? ('من السيرفر · إصدار ' + r.rev + (r.date ? ' · ' + r.date : '')) : 'المدمجة';
+  n.textContent = 'المزوّدون: ' + base + ' · ' + PROVIDER_ORDER.length + ' مزوّد';
+  const st = $('#provStatus'); if (st) st.textContent = state.provStatus || '';
+}
+
+/* =====================================================================
   التحديثات الموقّعة (Ed25519) — نفس آلية 1.3.x بالحرف
   ===================================================================== */
 const KEY_UP_APPLIED = 'majlis.v1.update.applied';
@@ -1364,12 +1436,13 @@ function bootApplied(){
 /* =====================================================================
   التشغيل
   ===================================================================== */
-function openUpd(){ $('#updSheet').classList.remove('hidden'); $('#updScrim').classList.add('on'); updUi(); }
+function openUpd(){ $('#updSheet').classList.remove('hidden'); $('#updScrim').classList.add('on'); updUi(); renderProvNote(); }
 function closeUpd(){ $('#updSheet').classList.add('hidden'); $('#updScrim').classList.remove('on'); }
 
 function init(){
   if (bootApplied()) return;
   load();
+  rebuildProviders();
   buildPicker();
   fillProviderSelect();
   renderChips();
@@ -1406,6 +1479,7 @@ function init(){
   $('#btnPanel').onclick = openPanel;
   // تحديث كتالوج الموديلات في الخلفية عند كل تشغيل — مش بيوقف الواجهة
   setTimeout(() => kickCatalogs(true), 500);
+  setTimeout(() => refreshProviders(), 900);
   $('#btnClosePanel').onclick = closePanel;
   $('#scrim').onclick = closePanel;
   $('#btnAdd').onclick = () => startAdd();
@@ -1432,6 +1506,11 @@ function init(){
   };
 
   $('#btnUpd').onclick = openUpd;
+  $('#btnProvRefresh').onclick = async () => {
+    const b = $('#btnProvRefresh'); b.disabled = true; const o = b.textContent; b.textContent = '…';
+    await refreshProviders(); b.disabled = false; b.textContent = o;
+  };
+  renderProvNote();
   $('#btnCloseUpd').onclick = closeUpd;
   $('#updScrim').onclick = closeUpd;
   $('#btnUpdHelp').onclick = () => $('#updHelp').classList.toggle('hidden');

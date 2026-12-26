@@ -1,0 +1,241 @@
+{
+ "schema": "maestro.providers/1",
+ "rev": 1,
+ "date": "2026-12-26",
+ "providers": [
+  {
+   "id": "gemini",
+   "label": "Google Gemini",
+   "adapter": "gemini",
+   "auth": "query",
+   "tier": "free",
+   "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+   "modelsPath": "/models",
+   "keyUrl": "https://aistudio.google.com/apikey",
+   "keyNote": "المفتاح من Google AI Studio (مجاني).",
+   "freeNote": "طبقة مجانية بحدود استخدام يومية.",
+   "defaultModel": "gemini-3.5-flash-lite",
+   "suggest": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.1-pro-preview"
+   ]
+  },
+  {
+   "id": "anthropic",
+   "label": "Anthropic (Claude)",
+   "adapter": "anthropic",
+   "auth": "x-api-key",
+   "tier": "paid",
+   "baseUrl": "https://api.anthropic.com",
+   "chatPath": "/v1/messages",
+   "modelsPath": "/v1/models",
+   "extraHeaders": {
+    "anthropic-version": "2023-06-01",
+    "anthropic-dangerous-direct-browser-access": "true"
+   },
+   "keyUrl": "https://console.anthropic.com/settings/keys",
+   "keyNote": "مفتاح Anthropic من الكونسول — مدفوع.",
+   "freeNote": "مدفوع — مفيش طبقة مجانية للـ API.",
+   "defaultModel": "",
+   "suggest": []
+  },
+  {
+   "id": "groq",
+   "label": "Groq",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://api.groq.com/openai/v1",
+   "keyUrl": "https://console.groq.com/keys",
+   "keyNote": "المفتاح من Groq Console (مجاني).",
+   "freeNote": "طبقة مجانية بسرعة عالية.",
+   "defaultModel": "openai/gpt-oss-120b",
+   "suggest": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant"
+   ]
+  },
+  {
+   "id": "openrouter",
+   "label": "OpenRouter",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "extraHeaders": {
+    "X-Title": "Maestro"
+   },
+   "freePattern": ":free$",
+   "keyUrl": "https://openrouter.ai/keys",
+   "keyNote": "المفتاح من OpenRouter (مجاني، وفيه موديلات :free).",
+   "freeNote": "الموديلات اللي آخرها :free مجانية.",
+   "defaultModel": "z-ai/glm-5.3:free",
+   "suggest": [
+    "z-ai/glm-5.3:free",
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "prime-intellect/intellect-4:free"
+   ]
+  },
+  {
+   "id": "mistral",
+   "label": "Mistral",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://api.mistral.ai/v1",
+   "keyUrl": "https://console.mistral.ai/api-keys",
+   "keyNote": "المفتاح من Mistral Console.",
+   "freeNote": "فيه خطة مجانية بحدود استخدام.",
+   "defaultModel": "mistral-medium-latest",
+   "suggest": [
+    "mistral-medium-latest",
+    "mistral-large-latest",
+    "mistral-small-latest",
+    "ministral-8b-latest"
+   ]
+  },
+  {
+   "id": "deepseek",
+   "label": "DeepSeek",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "paid",
+   "baseUrl": "https://api.deepseek.com/v1",
+   "keyUrl": "https://platform.deepseek.com/api_keys",
+   "keyNote": "المفتاح من منصة DeepSeek.",
+   "freeNote": "مدفوع بالاستخدام — لازم يكون فيه رصيد في الحساب.",
+   "defaultModel": "deepseek-flash",
+   "suggest": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+   ]
+  },
+  {
+   "id": "cerebras",
+   "label": "Cerebras",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://api.cerebras.ai/v1",
+   "keyUrl": "https://cloud.cerebras.ai/",
+   "keyNote": "المفتاح من Cerebras Cloud — فيه طبقة تجريبية مجانية (Free Trial).",
+   "freeNote": "طبقة تجريبية مجانية بحدود استخدام.",
+   "defaultModel": "gpt-oss-120b",
+   "suggest": [
+    "gpt-oss-120b",
+    "qwen-3.8-27b",
+    "inkling-2-small"
+   ]
+  },
+  {
+   "id": "together",
+   "label": "Together AI",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "paid",
+   "baseUrl": "https://api.together.ai/v1",
+   "keyUrl": "https://api.together.ai/settings/api-keys",
+   "keyNote": "المفتاح من Together AI Console — مدفوع: أقل شحنة 5 دولار.",
+   "freeNote": "مدفوع بالاستخدام (أقل شحنة 5 دولار).",
+   "defaultModel": "Qwen/Qwen3.5-9B",
+   "suggest": [
+    "Qwen/Qwen3.5-9B",
+    "deepseek-ai/DeepSeek-V4.1-Flash",
+    "Prism-ML/Ternary-Bonsai-27B"
+   ]
+  },
+  {
+   "id": "huggingface",
+   "label": "Hugging Face",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "paid",
+   "baseUrl": "https://router.huggingface.co/v1",
+   "keyUrl": "https://huggingface.co/settings/tokens",
+   "keyNote": "توكن Hugging Face (fine-grained بصلاحية Inference Providers) — مدفوع: لازم تشتري كريديت.",
+   "freeNote": "مدفوع — الحساب المجاني مبقاش له رصيد شهري؛ لازم تشتري كريديت.",
+   "defaultModel": "meta-models/Muse-Glimmer-1.5-30B",
+   "suggest": [
+    "meta-models/Muse-Glimmer-1.5-30B",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   ]
+  },
+  {
+   "id": "openai",
+   "label": "OpenAI",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "paid",
+   "baseUrl": "https://api.openai.com/v1",
+   "keyUrl": "https://platform.openai.com/api-keys",
+   "keyNote": "مفتاح OpenAI من المنصة — مدفوع.",
+   "freeNote": "مدفوع — مفيش طبقة مجانية للـ API، المفتاح بيتحاسب بالاستخدام.",
+   "defaultModel": "",
+   "suggest": []
+  },
+  {
+   "id": "xai",
+   "label": "xAI (Grok)",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "paid",
+   "baseUrl": "https://api.grok.com/v1",
+   "keyUrl": "https://console.x.ai",
+   "keyNote": "مفتاح xAI من الكونسول — مدفوع.",
+   "freeNote": "مدفوع — لازم رصيد في حساب xAI.",
+   "defaultModel": "grok-4.7",
+   "suggest": [
+    "grok-4.7",
+    "grok-4"
+   ]
+  },
+  {
+   "id": "qwen",
+   "label": "Qwen (Alibaba)",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+   "keyUrl": "https://modelstudio.console.alibabacloud.com/",
+   "keyNote": "مفتاح DashScope من Alibaba Model Studio (منطقة سنغافورة).",
+   "freeNote": "حصة مجانية للحساب الجديد في سنغافورة، وبعد ما تخلص بيبقى مدفوع.",
+   "defaultModel": "qwen4-max",
+   "suggest": [
+    "qwen4-max",
+    "qwen3.8-max"
+   ]
+  },
+  {
+   "id": "cohere",
+   "label": "Cohere",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://api.cohere.ai/compatibility/v1",
+   "keyUrl": "https://dashboard.cohere.com/api-keys",
+   "keyNote": "مفتاح Cohere التجريبي مجاني؛ الإنتاجي مدفوع.",
+   "freeNote": "المفتاح التجريبي مجاني بحدود استخدام (~1000 نداء/شهر)، وبعده مفتاح إنتاجي مدفوع.",
+   "defaultModel": "",
+   "suggest": []
+  },
+  {
+   "id": "ovh",
+   "label": "OVH AI Endpoints",
+   "adapter": "openai",
+   "auth": "bearer",
+   "tier": "free",
+   "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+   "keyUrl": "https://endpoints.ai.cloud.ovh.net/",
+   "keyNote": "توكن من OVH AI Endpoints (kepler) — فيه موديلات مجانية.",
+   "freeNote": "فيه موديلات بسعر Free في كتالوج OVH AI Endpoints.",
+   "defaultModel": "",
+   "suggest": []
+  }
+ ]
+}
