@@ -1,221 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>مجلس — شات واحد لكل المساعدين</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>مايسترو — مهمة واحدة، نتيجة واحدة</title>
 <style>
-  :root{
-    --bg:#0b0f14; --panel:#111823; --card:#161f2b; --card2:#1b2533;
-    --line:#243140; --txt:#e8eef7; --muted:#8ea0b8;
-    --acc:#5b8cff; --acc-soft:#1b2a45;
-    --ok:#43d68a; --err:#ff7d7d; --err-bg:#2a1719; --warn-bg:#2a2415; --warn:#f0c86a;
-    --r:14px;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
-  body{
-    margin:0; background:var(--bg); color:var(--txt);
-    font-family:"Segoe UI","Noto Kufi Arabic","Cairo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-    font-size:15px; line-height:1.7; display:flex; flex-direction:column; height:100dvh; overflow:hidden;
-  }
-  button{font:inherit; color:inherit; cursor:pointer}
-  input,textarea,select{font:inherit; color:inherit}
+:root{
+ --bg:#0b0f14; --panel:#111823; --card:#161f2b; --card2:#1b2533;
+ --line:#243140; --txt:#e8eef7; --muted:#8ea0b8;
+ --acc:#5b8cff; --acc-soft:#1b2a45;
+ --ok:#43d68a; --err:#ff7d7d; --err-bg:#2a1719; --warn-bg:#2a2415; --warn:#f0c86a;
+ --r:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+ margin:0; background:var(--bg); color:var(--txt);
+ font-family:"Segoe UI","Noto Kufi Arabic","Cairo",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ font-size:15px; line-height:1.7; display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+}
+button{font:inherit; color:inherit; cursor:pointer}
+input,textarea,select{font:inherit; color:inherit}
+.hidden{display:none !important}
 
-  /* ---------- top bar ---------- */
-  header.top{
-    display:flex; align-items:center; gap:10px; padding:10px 14px;
-    border-bottom:1px solid var(--line); background:var(--panel); flex:0 0 auto;
-  }
-  .brand{display:flex; flex-direction:column; line-height:1.25; margin-inline-end:auto}
-  .brand b{font-size:17px; letter-spacing:.2px}
-  .brand span{font-size:11.5px; color:var(--muted)}
-  .btn{
-    border:1px solid var(--line); background:var(--card); border-radius:10px;
-    padding:7px 11px; font-size:13px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
-  }
-  .btn:hover{background:var(--card2)}
-  .btn.primary{background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600}
-  .btn.ghost{background:transparent}
-  .btn.small{padding:4px 8px; font-size:12px; border-radius:8px}
-  .btn:disabled{opacity:.5; cursor:not-allowed}
-  .ver{font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 5px}
-  .pill{font-size:11px; background:var(--acc-soft); color:#bcd2ff; border:1px solid #2b3f63; border-radius:999px; padding:1px 8px}
+header.top{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); background:var(--panel); flex:0 0 auto}
+.brand{display:flex; flex-direction:column; line-height:1.25; margin-inline-end:auto}
+.brand b{font-size:17px; letter-spacing:.2px}
+.brand span{font-size:11.5px; color:var(--muted)}
+.ver{font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 5px}
+.btn{border:1px solid var(--line); background:var(--card); border-radius:10px; padding:7px 11px; font-size:13px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.btn:hover{background:var(--card2)}
+.btn.primary{background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600}
+.btn.ghost{background:transparent}
+.btn.small{padding:4px 8px; font-size:12px; border-radius:8px}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+.pill{font-size:11px; background:var(--acc-soft); color:#bcd2ff; border:1px solid #2b3f63; border-radius:999px; padding:1px 8px}
 
-  /* ---------- thread ---------- */
-  main#thread{
-    flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:14px 14px 6px;
-    display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth;
-  }
-  .empty{
-    margin:auto; max-width:460px; text-align:center; color:var(--muted); font-size:14px;
-    border:1px dashed var(--line); border-radius:18px; padding:22px 18px; background:#0e141c;
-  }
-  .empty h2{margin:0 0 8px; font-size:17px; color:var(--txt)}
-  .empty ol{margin:10px 0 14px; padding-inline-start:20px; text-align:start}
-  .chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px}
+main#screen{flex:1 1 auto; overflow-y:auto; padding:12px 12px 26px; display:flex; flex-direction:column; gap:12px}
+.card{border:1px solid var(--line); background:var(--card); border-radius:var(--r); padding:12px}
+.card h2{margin:0 0 8px; font-size:14px; font-weight:600; color:var(--muted); letter-spacing:.2px}
+.lbl{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+#input{width:100%; min-height:110px; max-height:300px; resize:vertical; background:#0f1620; border:1px solid var(--line); border-radius:12px; padding:11px 13px; outline:none; line-height:1.65}
+#input:focus{border-color:#3a5a92}
+.row{display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap}
+.row .grow{flex:1 1 auto}
 
-  .msg{display:flex; flex-direction:column; gap:5px; max-width:min(760px,100%)}
-  .msg.me{align-self:flex-start}
-  .msg.ai{align-self:flex-start}
-  .who{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex-wrap:wrap}
-  .dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
-  .who b{color:var(--txt); font-size:12.5px; font-weight:600}
-  .bubble{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
-    padding:10px 13px; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;
-  }
-  .msg.me .bubble{background:var(--acc-soft); border-color:#2b3f63}
-  .msg.ai .bubble{border-inline-start:3px solid var(--acc)}
-  .msg.err .bubble{background:var(--err-bg); border-color:#5a2a2e; color:#ffc9c9; font-size:13.5px}
-  .meta{font-size:11px; color:var(--muted); display:flex; gap:10px; align-items:center; flex-wrap:wrap}
-  .bubble .detail{
-    margin-top:7px; padding-top:7px; border-top:1px solid rgba(255,255,255,.09);
-    font-size:12px; color:#ffb8b8; text-align:left; direction:ltr; opacity:.9;
-    white-space:pre-wrap; overflow-wrap:anywhere;
-  }
-  .typing span{
-    display:inline-block; width:6px; height:6px; margin-inline-end:3px; border-radius:50%;
-    background:var(--muted); animation:blink 1.1s infinite;
-  }
-  .typing span:nth-child(2){animation-delay:.18s}
-  .typing span:nth-child(3){animation-delay:.36s}
-  @keyframes blink{0%,80%,100%{opacity:.25} 40%{opacity:1}}
+.chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.chip{border:1px solid var(--line); background:#0f1620; color:var(--muted); border-radius:999px; padding:4px 11px; font-size:12.5px}
+.chip.on{background:var(--acc-soft); border-color:#3a5a92; color:#cfe0ff}
 
-  /* ---------- composer ---------- */
-  footer.composer{
-    flex:0 0 auto; border-top:1px solid var(--line); background:var(--panel);
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  }
-  .inputrow{display:flex; gap:8px; align-items:flex-end; max-width:980px; margin:0 auto}
-  #input{
-    flex:1 1 auto; resize:none; min-height:46px; max-height:150px; padding:11px 13px;
-    background:var(--card); border:1px solid var(--line); border-radius:12px; outline:none; line-height:1.6;
-  }
-  #input:focus{border-color:#3a5a92}
-  #send{height:46px; min-width:64px; justify-content:center}
-  .hint{max-width:980px; margin:6px auto 0; font-size:11px; color:var(--muted); text-align:center}
+.planhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+.planhead b{font-size:15px}
+.planhead .why{font-size:12px; color:var(--muted); flex:1 1 100%; margin-top:-2px}
+.step{display:flex; align-items:flex-start; gap:9px; padding:9px 0; border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.step .n{width:22px; height:22px; flex:0 0 auto; border-radius:50%; background:#0f1620; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:11.5px; color:var(--muted); margin-top:2px}
+.step .body{flex:1 1 auto; min-width:0}
+.step .k{font-size:13.5px; font-weight:600}
+.step .who{font-size:12px; color:var(--muted); margin-top:1px; overflow-wrap:anywhere}
+.step .why{font-size:11.5px; color:#7f93ad; margin-top:2px}
+.step select{max-width:100%; background:#0f1620; border:1px solid var(--line); border-radius:8px; padding:4px 7px; font-size:12px; margin-top:5px}
+.step.run .n{border-color:#3a5a92; color:#cfe0ff}
+.step.done .n{background:#16301f; border-color:#2a5c3c; color:var(--ok)}
+.step.fail .n{background:var(--err-bg); border-color:#5a2a2e; color:var(--err)}
+.step .st{font-size:11.5px; margin-top:3px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere}
+.step .st.ok{color:var(--ok)} .step .st.no{color:var(--err)}
 
-  /* ---------- drawer ---------- */
-  .scrim{
-    position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none;
-    transition:opacity .18s ease; z-index:40;
-  }
-  .scrim.on{opacity:1; pointer-events:auto}
-  #panel{
-    position:fixed; inset-block:0; inset-inline-start:0; width:min(460px,100%); z-index:50;
-    background:var(--panel); border-inline-end:1px solid var(--line);
-    transform:translateX(-102%); transition:transform .22s ease;
-    display:flex; flex-direction:column;
-  }
-  html[dir="rtl"] #panel{ transform:translateX(102%) }
-  #panel.on{transform:none !important}
-  .panel-head{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line)}
-  .panel-head b{font-size:16px; margin-inline-end:auto}
-  .panel-body{flex:1 1 auto; overflow-y:auto; padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
+.reshead{display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap}
+.reshead b{font-size:14px}
+.reshead .meta{font-size:11.5px; color:var(--muted); margin-inline-end:auto}
+.result{white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; background:#0f1620; border:1px solid var(--line); border-radius:12px; padding:11px 13px; line-height:1.75}
+details#rawWrap{margin-top:10px}
+details#rawWrap summary{cursor:pointer; font-size:12.5px; color:var(--muted); padding:4px 0}
+.rawitem{border-top:1px solid var(--line); padding:9px 0}
+.rawitem .rh{display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); flex-wrap:wrap}
+.rawitem .rh b{color:var(--txt); font-size:12.5px}
+.rawitem .rt{white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; margin-top:4px; color:#cfdae8}
 
-  .warn{
-    background:var(--warn-bg); border:1px solid #4a3d18; color:#f3dda4;
-    border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.65; margin-bottom:14px;
-  }
-  .warn b{color:var(--warn)}
+.empty{color:var(--muted); font-size:13px; text-align:center; padding:14px 8px}
 
-  .pcard{
-    border:1px solid var(--line); background:var(--card); border-radius:12px;
-    padding:10px 12px; margin-bottom:10px;
-  }
-  .pcard .row1{display:flex; align-items:center; gap:8px}
-  .pcard .nm{font-weight:600; font-size:14px}
-  .pcard .sub{font-size:11.5px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere}
-  .pcard.off{opacity:.55}
-  .rowbtns{display:flex; gap:6px; margin-inline-start:auto; flex-wrap:wrap; justify-content:flex-end}
-  .switch{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer}
+.scrim{position:fixed; inset:0; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .18s ease; z-index:40}
+.scrim.on{opacity:1; pointer-events:auto}
+#panel{position:fixed; inset-block:0; inset-inline-start:0; width:min(460px,100%); z-index:50; background:var(--panel); border-inline-end:1px solid var(--line); transform:translateX(-102%); transition:transform .22s ease; display:flex; flex-direction:column}
+html[dir="rtl"] #panel{transform:translateX(102%)}
+#panel.on{transform:none !important}
+.panel-head{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line)}
+.panel-head b{font-size:16px; margin-inline-end:auto}
+.panel-body{flex:1 1 auto; overflow-y:auto; padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
 
-  form#pform{border:1px solid #2b3f63; background:#121c2b; border-radius:12px; padding:12px; margin-bottom:14px}
-  form#pform.hidden{display:none}
-  .f{margin-bottom:10px}
-  .f label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px}
-  .f input[type=text], .f input[type=password], .f select, .f textarea{
-    width:100%; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 11px; outline:none;
-  }
-  .f input:focus, .f select:focus, .f textarea:focus{border-color:#3a5a92}
-  .f textarea{min-height:70px; resize:vertical}
-  .f .inline{display:flex; gap:6px; align-items:stretch}
-  .f .inline input{flex:1 1 auto}
-  .f .note{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.5}
-  .f .note a{color:#8fb4ff}
-  .formfoot{display:flex; gap:8px; margin-top:12px}
-  .testout{font-size:12px; margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere}
+.pcard{border:1px solid var(--line); background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:10px}
+.pcard .row1{display:flex; align-items:center; gap:8px}
+.pcard .nm{font-weight:600; font-size:14px}
+.pcard .sub{font-size:11.5px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere}
+.pcard.off{opacity:.55}
+.dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+.rowbtns{display:flex; gap:6px; margin-inline-start:auto; flex-wrap:wrap; justify-content:flex-end}
+.switch{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer}
 
-  #toast{
-    position:fixed; inset-inline:0; bottom:calc(18px + env(safe-area-inset-bottom)); margin:auto; width:max-content; max-width:88%;
-    background:#1d2735; border:1px solid var(--line); color:var(--txt); border-radius:10px; padding:9px 14px;
-    font-size:13px; opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; z-index:60; box-shadow:0 8px 24px rgba(0,0,0,.4);
-  }
-  #toast.on{opacity:1; transform:none}
-  @media (max-width:520px){
-    .brand span{display:none}
-    .brand span.ver{display:inline}
-    main#thread{padding:12px 10px 4px}
-    .bubble{font-size:14.5px}
-  }
-  .hidden{display:none !important}
+form#pform{border:1px solid #2b3f63; background:#121c2b; border-radius:12px; padding:12px; margin-bottom:14px}
+.f{margin-bottom:10px}
+.f label{display:block; font-size:12px; color:var(--muted); margin-bottom:4px}
+.f input[type=text], .f input[type=password], .f select, .f textarea{width:100%; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 11px; outline:none}
+.f input:focus, .f select:focus, .f textarea:focus{border-color:#3a5a92}
+.f textarea{min-height:64px; resize:vertical}
+.f .inline{display:flex; gap:6px; align-items:stretch}
+.f .inline input{flex:1 1 auto}
+.f .note{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.5}
+.f .note a{color:#8fb4ff}
+.formfoot{display:flex; gap:8px; margin-top:12px}
+.testout{font-size:12px; margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+.rt-row{display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line)}
+.rt-row:first-of-type{border-top:0}
+.rt-row .k{font-size:13px; flex:0 0 auto; min-width:82px}
+.rt-row select{flex:1 1 auto; min-width:0; background:#0f1620; border:1px solid var(--line); border-radius:8px; padding:5px 7px; font-size:12.5px}
+.rt-row .hint{font-size:11px; color:var(--muted); flex:1 1 100%}
+
+#updSheet{position:fixed; inset-inline:0; bottom:0; z-index:55; background:var(--panel); border-top:1px solid var(--line); border-radius:16px 16px 0 0; padding:14px 14px calc(16px + env(safe-area-inset-bottom)); max-height:80vh; overflow-y:auto; box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+#updSheet .sh{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+#updSheet .sh b{font-size:15px; margin-inline-end:auto}
+#updOut{font-size:12.5px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; margin-top:10px; min-height:1em}
+.qbtn{width:22px; height:22px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--muted); font-size:12px; display:inline-flex; align-items:center; justify-content:center; padding:0}
+
+#toast{position:fixed; inset-inline:0; bottom:calc(18px + env(safe-area-inset-bottom)); margin:auto; width:max-content; max-width:88%; background:#1d2735; border:1px solid var(--line); color:var(--txt); border-radius:10px; padding:9px 14px; font-size:13px; opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; z-index:60; box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.on{opacity:1; transform:none}
+@media (max-width:520px){ .brand span{display:none} .brand span.ver{display:inline} .card{padding:11px} }
 </style>
 </head>
 <body>
-
 <header class="top">
-  <div class="brand">
-    <b>مجلس</b>
-    <span class="ver" id="hdrVer">—</span>
-    <span>شات واحد… كل مساعدينك يردّوا فيه</span>
-  </div>
-  <span class="pill" id="whoPill">0 مشارك</span>
-  <button class="btn" id="btnNew" title="محادثة جديدة">جديدة</button>
-  <button class="btn primary" id="btnPanel">المشاركون</button>
+  <div class="brand"><b>مايسترو</b><span>مهمة واحدة… ونتيجة واحدة</span></div>
+  <span class="ver" id="hdrVer">1.4.0</span>
+  <button class="btn" id="btnPanel" type="button">المساعدون <span class="pill" id="whoPill">0</span></button>
+  <button class="btn ghost" id="btnUpd" type="button" aria-label="التحديثات">⟳</button>
 </header>
 
-<main id="thread" aria-live="polite"></main>
+<main id="screen">
+  <section class="card" id="composer">
+    <h2>المهمة</h2>
+    <textarea id="input" placeholder="الصق النص، أو اكتب المهمة…&#10;مثال: اختصر الإيميل ده&#10;مثال: راجع الرسالة دي لغويًا&#10;مثال: ترجم الفقرة دي للإنجليزي"></textarea>
+    <div class="chips" id="typeChips"></div>
+    <div class="row">
+      <button class="btn primary" id="btnPlan" type="button">رتّب الخطة</button>
+      <button class="btn ghost" id="btnClear" type="button">مسح</button>
+      <span class="grow"></span>
+      <span class="ver" id="readyNote">0 مساعد جاهز</span>
+    </div>
+  </section>
 
-<footer class="composer">
-  <div class="inputrow">
-    <textarea id="input" rows="1" placeholder="اكتب رسالتك… كل المشاركين المفعّلين هيردّوا هنا"></textarea>
-    <button class="btn primary" id="send">إرسال</button>
-  </div>
-  <div class="hint">Enter يرسل · Shift+Enter سطر جديد · المفاتيح بتتخزن في المتصفح ده بس</div>
-</footer>
+  <section class="card hidden" id="planCard">
+    <div class="planhead">
+      <b id="planType">—</b>
+      <span class="pill" id="planSteps">0 خطوة</span>
+      <span class="why" id="planWhy"></span>
+    </div>
+    <div id="steps"></div>
+    <div class="row">
+      <button class="btn primary" id="btnRun" type="button">نفّذ</button>
+      <button class="btn ghost" id="btnReplan" type="button">رتّب تاني</button>
+      <button class="btn ghost" id="btnStop" type="button" style="display:none">إيقاف</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <div class="reshead">
+      <b>النتيجة</b>
+      <span class="meta" id="resMeta"></span>
+      <button class="btn small" id="btnCopy" type="button">نسخ</button>
+    </div>
+    <div class="result" id="result" dir="auto"></div>
+    <details id="rawWrap">
+      <summary id="rawSum">ردود المنفذين</summary>
+      <div id="raw"></div>
+    </details>
+  </section>
+</main>
 
 <div class="scrim" id="scrim"></div>
 
-<aside id="panel" aria-label="المشاركون">
+<aside id="panel">
   <div class="panel-head">
-    <b>المشاركون</b>
-    <button class="btn small ghost" id="btnHelp" title="تفاصيل">؟</button>
-    <button class="btn small" id="btnAdd">+ ضيف</button>
-    <button class="btn small ghost" id="btnClosePanel">إغلاق</button>
+    <b>المساعدون</b>
+    <button class="btn small" id="btnAdd" type="button">+ ضيف</button>
+    <button class="btn small ghost" id="btnClosePanel" type="button">إغلاق</button>
   </div>
   <div class="panel-body">
-    <div class="note hidden" id="panelHelp" style="margin:0 0 10px">
-      <b>المفاتيح بتتخزن هنا بس.</b> كل مفتاح بيتخزن في ذاكرة المتصفح على الجهاز ده (localStorage) وبيتبعت للمزوّد صاحبه بس — مفيش سيرفر في النص. أي حد يفتح المتصفح ده على الجهاز ده يقدر يشوفها.
-      <br><br>
-      <b>التحديثات:</b> التطبيق بيتحقق من توقيع التحديث قبل أي تثبيت، ومفيش تحديث بيتطبق لوحده.
-    </div>
-
-    <div class="pcard" id="updCard">
-      <div class="row1"><b class="nm">التحديثات</b><span class="pill" id="updVer">—</span></div>
-      <div class="rowbtns">
-        <button class="btn small" id="btnCheck" type="button">تحقق من تحديث</button>
-        <button class="btn small primary hidden" id="btnApply" type="button">ثبّت التحديث</button>
-        <button class="btn small ghost hidden" id="btnRollback" type="button">رجوع للنسخة السابقة</button>
-      </div>
-      <div class="testout" id="updOut"></div>
-    </div>
+    <div id="plist"></div>
 
     <form id="pform" class="hidden" autocomplete="off">
       <div class="f">
-        <label for="f-name">الاسم اللي يظهر في الشات</label>
-        <input type="text" id="f-name" placeholder="مثال: جيميني، شات جي بي تي، المترجم…">
+        <label for="f-name">الاسم اللي يظهر في الخطة</label>
+        <input type="text" id="f-name" placeholder="مثال: ChatGPT">
       </div>
       <div class="f">
         <label for="f-provider">المزوّد</label>
@@ -225,90 +201,112 @@
       <div class="f">
         <label for="f-model">الموديل</label>
         <div class="inline">
-          <input type="text" id="f-model" list="models" placeholder="اسم الموديل" dir="ltr" style="text-align:left">
-          <button type="button" class="btn small" id="btnModels" title="جيب قائمة الموديلات من المزوّد">جيب الموديلات</button>
+          <input type="text" id="f-model" list="models" placeholder="اسم الموديل">
+          <button class="btn small" id="btnModels" type="button">جيب الموديلات</button>
         </div>
         <datalist id="models"></datalist>
         <div class="note" id="f-modelnote"></div>
-      </div>
-      <div class="f">
-        <label for="f-key">مفتاح الـ API</label>
-        <div class="inline">
-          <input type="password" id="f-key" placeholder="المفتاح" dir="ltr" style="text-align:left">
-          <button type="button" class="btn small" id="btnEye" title="إظهار/إخفاء">إظهار</button>
-        </div>
         <div class="note" id="f-keynote"></div>
       </div>
       <div class="f">
+        <label for="f-key">مفتاح الـAPI</label>
+        <div class="inline">
+          <input type="password" id="f-key" placeholder="المفتاح">
+          <button class="btn small" id="btnEye" type="button">إظهار</button>
+        </div>
+      </div>
+      <div class="f">
         <label for="f-system">تعليمات خاصة (اختياري)</label>
-        <textarea id="f-system" placeholder="مثال: ردّ بالعربي الفصيح واختصر. أو: أنت مراجع لغوي، صحّح الأخطاء."></textarea>
+        <textarea id="f-system" placeholder="أي تعليمات تحب المساعد ده يلتزم بها"></textarea>
       </div>
       <div class="formfoot">
-        <button type="submit" class="btn primary" id="btnSave">حفظ</button>
-        <button type="button" class="btn" id="btnCancel">إلغاء</button>
+        <button class="btn primary" id="btnSave" type="submit">حفظ</button>
+        <button class="btn ghost" id="btnCancel" type="button">إلغاء</button>
       </div>
     </form>
 
-    <div id="plist"></div>
+    <div style="margin-top:18px">
+      <div class="row1" style="display:flex;align-items:center;gap:8px">
+        <b style="font-size:14px">مين ينفّذ إيه</b>
+        <button class="qbtn" id="btnRtHelp" type="button" aria-label="شرح">؟</button>
+        <button class="btn small ghost" id="btnRtReset" type="button" style="margin-inline-start:auto">افتراضي</button>
+      </div>
+      <div class="note hidden" id="rtHelp" style="font-size:11.5px;color:var(--muted);margin:6px 0 8px;line-height:1.6">
+        الجدول ده بيحدد مين ينفّذ كل نوع. «تلقائي» معناه الترتيب اللي اتقاس بالتجربة، ولو المساعد الأول مش مضاف بيروح للي بعده.
+      </div>
+      <div id="routing"></div>
+    </div>
   </div>
 </aside>
 
-<div id="toast"></div>
+<div class="scrim" id="updScrim"></div>
+<section id="updSheet" class="hidden">
+  <div class="sh">
+    <b>التحديثات</b>
+    <span class="ver" id="updVer">النسخة 1.4.0</span>
+    <button class="qbtn" id="btnUpdHelp" type="button" aria-label="شرح">؟</button>
+    <button class="btn small ghost" id="btnCloseUpd" type="button">إغلاق</button>
+  </div>
+  <div class="note hidden" id="updHelp" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.6">
+    التطبيق بيتحقق من توقيع التحديث قبل أي تثبيت. مفيش تحديث بيتطبق لوحده.
+  </div>
+  <div class="row" style="margin-top:0">
+    <button class="btn primary" id="btnCheck" type="button">تحقق من تحديث</button>
+    <button class="btn hidden" id="btnApply" type="button">ثبّت التحديث</button>
+    <button class="btn ghost hidden" id="btnRollback" type="button">رجوع للنسخة السابقة</button>
+  </div>
+  <div id="updOut"></div>
+</section>
 
+<div id="toast"></div>
 <script>
 (function(){
 'use strict';
 
 /* =====================================================================
-   التخزين
-   ===================================================================== */
-const APP_VERSION = '1.3.2';
+  التخزين — نفس مفاتيح 1.3.x عشان المساعدين والمفاتيح مايتفقدوش
+  ===================================================================== */
+const APP_VERSION = '1.4.0';
 const UPDATE_PUBKEY = '0ZlwCcc4gn7oOwFiD00uRdjENG6nbDdQ60PpRPkRpZw='; /* Ed25519 public key — the private key never ships */
 const UPDATE_MANIFEST = (new URLSearchParams(location.search).get('manifest')) || 'https://mahmoudabdo98.github.io/majlis/manifest.json';
 const KEY_P = 'majlis.v1.participants';
-const KEY_M = 'majlis.v1.messages';
-const REQUEST_TIMEOUT_MS = 90000;   // لو المزوّد ما ردّش في 90 ثانية، الطلب بيتقفل
+const KEY_CAT = 'maestro.v1.catalogs';
+const KEY_ROUTE = 'maestro.v1.routing';
+const KEY_RUN = 'maestro.v1.run';
+const REQUEST_TIMEOUT_MS = 120000;
 
 const state = {
-  participants: [],
-  messages: [],
+  accounts: [],      // {id,name,provider,model,key,system,enabled}
+  catalogs: {},      // {provider: {models:[{id,free}], ts}}
+  routing: {},       // {kind: {provider, model}}
+  run: null,         // {text, kind, steps:[...], result, raws, ts, state}
   editingId: null,
   busy: false,
-  aborts: null
+  aborts: null,
+  pickFor: null
 };
 
 function load(){
-  try { state.participants = JSON.parse(localStorage.getItem(KEY_P) || '[]') || []; } catch(e){ state.participants = []; }
-  try { state.messages = JSON.parse(localStorage.getItem(KEY_M) || '[]') || []; } catch(e){ state.messages = []; }
-  state.participants = state.participants.filter(p => p && p.id && p.provider);
-  state.messages = state.messages.filter(m => m && m.id && m.role);
-  // أي رسالة كانت لسه بترد وقت ما الصفحة اتقفلت تتشال
-  state.messages = state.messages.filter(m => !m.pending);
+  try { state.accounts = JSON.parse(localStorage.getItem(KEY_P) || '[]') || []; } catch(e){ state.accounts = []; }
+  state.accounts = state.accounts.filter(p => p && p.id && p.provider);
+  try { state.catalogs = JSON.parse(localStorage.getItem(KEY_CAT) || '{}') || {}; } catch(e){ state.catalogs = {}; }
+  try { state.routing = JSON.parse(localStorage.getItem(KEY_ROUTE) || '{}') || {}; } catch(e){ state.routing = {}; }
+  try { state.run = JSON.parse(localStorage.getItem(KEY_RUN) || 'null'); } catch(e){ state.run = null; }
 }
-function saveP(){ try{ localStorage.setItem(KEY_P, JSON.stringify(state.participants)); }catch(e){ toast('مش قادر أحفظ — الذاكرة مليانة؟'); } }
-function saveM(){
-  try{ localStorage.setItem(KEY_M, JSON.stringify(state.messages.slice(-200))); }
-  catch(e){ /* لو المساحة خلصت، بنكمّل من غير حفظ */ }
-}
+function saveP(){ try { localStorage.setItem(KEY_P, JSON.stringify(state.accounts)); } catch(e){ toast('مش قادر أحفظ — الذاكرة مليانة؟'); } }
+function saveCat(){ try { localStorage.setItem(KEY_CAT, JSON.stringify(state.catalogs)); } catch(e){} }
+function saveRoute(){ try { localStorage.setItem(KEY_ROUTE, JSON.stringify(state.routing)); } catch(e){} }
+function saveRun(){ try { localStorage.setItem(KEY_RUN, JSON.stringify(state.run)); } catch(e){} }
 
 /* =====================================================================
-   أدوات صغيرة
-   ===================================================================== */
+  أدوات صغيرة
+  ===================================================================== */
 const $ = (s, r) => (r || document).querySelector(s);
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const uid = (pre) => (pre || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const esc = (s) => String(s == null ? '' : s);
-
 let toastTimer = null;
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
-}
-
-function readJson(r){
-  return r.text().then(t => { try { return t ? JSON.parse(t) : {}; } catch(e){ return { __raw: t }; } });
-}
-
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200); }
+function readJson(r){ return r.text().then(t => { try { return t ? JSON.parse(t) : {}; } catch(e){ return { __raw: t }; } }); }
 function detailOf(j){
   if (!j) return '';
   const e = j.error;
@@ -320,40 +318,57 @@ function detailOf(j){
   if (j.__raw) return String(j.__raw).slice(0, 400);
   return '';
 }
-
 function friendly(status, detail){
-  const d = (detail || '').trim();
-  const tail = d ? '\n' + d : '';
+  const d = (detail || '').trim(); const tail = d ? '\n' + d : '';
   if (status === 401 || status === 403) return 'المفتاح مرفوض (' + status + '). اتأكد إنه صح ومفعّل عند المزوّد.' + tail;
   if (status === 402) return 'المزوّد بيقول الرصيد مش كفاية (402).' + tail;
-  if (status === 404) return 'الموديل مش موجود عند المزوّد (404). اضغط «جيب الموديلات» واختار واحد من القائمة.' + tail;
+  if (status === 404) return 'الموديل مش موجود عند المزوّد (404). اختار موديل تاني من القائمة.' + tail;
   if (status === 429) return 'وصلت لحد الاستخدام المسموح دلوقتي (429). استنى شوية وجرّب تاني.' + tail;
   if (status === 400) return 'المزوّد رفض الطلب (400).' + tail;
-  if (status >= 500) return 'مشكلة عند المزوّد نفسه (' + status + '). جرّب تاني بعد شوية.' + tail;
+  if (status >= 500) return 'مشكلة عند المزوّد نفسه (' + status + '). جرّب تاني بعد شوية.';
   return (status ? 'خطأ ' + status + ': ' : '') + (d || 'حصل خطأ غير متوقع.');
+}
+function colorFor(seed){
+  const colors = ['#5b8cff','#43d68a','#f0a35e','#c98bff','#57d3d3','#ff8fa3','#9bd35a','#e2c15a'];
+  let h = 0; const s = String(seed); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+  return colors[h % colors.length];
 }
 
 /* =====================================================================
-   المزوّدون — القائمة هنا هي اللي بتبني الواجهة كلها.
-   عشان تضيف مزوّد جديد: ضيف عنصر واحد هنا، ومش محتاج تلمس أي حاجة تانية.
-   ===================================================================== */
+  المزوّدون — نفس القائمة اللي في 1.3.x بالحرف.
+  listModels بترجّع [{id, free}] — free من سعر المزوّد لو بيقول، وإلا من طبقة المزوّد.
+  ===================================================================== */
+function modelFree(prov, id, raw){
+  if (raw && raw.pricing){
+    const p = parseFloat(raw.pricing.prompt), c = parseFloat(raw.pricing.completion);
+    if (isFinite(p) && isFinite(c)) return p === 0 && c === 0;
+  }
+  if (/:free$/i.test(String(id))) return true;
+  return prov.tier === 'free';
+}
+function normModels(prov, arr){
+  const seen = Object.create(null), out = [];
+  for (const m of arr){
+    const id = typeof m === 'string' ? m : (m.id || m.name || '');
+    if (!id || seen[id]) continue;
+    seen[id] = 1;
+    out.push({ id: String(id), free: modelFree(prov, id, typeof m === 'object' ? m : null) });
+  }
+  return out;
+}
+
 function openaiLike(cfg){
   return {
     id: cfg.id, tier: cfg.tier || 'free', label: cfg.label, keyUrl: cfg.keyUrl, keyNote: cfg.keyNote, freeNote: cfg.freeNote,
     defaultModel: cfg.defaultModel, suggest: cfg.suggest || [], chatUrl: cfg.chatUrl, modelsUrl: cfg.modelsUrl,
     extraHeaders: cfg.extraHeaders || {},
-    headers(key){
-      return Object.assign({
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + key
-      }, this.extraHeaders);
-    },
+    headers(key){ return Object.assign({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, this.extraHeaders); },
     async listModels(key){
       const r = await fetch(this.modelsUrl, { headers: this.headers(key) });
       const j = await readJson(r);
       if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
       const arr = j.data || j.models || [];
-      return arr.map(m => (typeof m === 'string' ? m : (m.id || m.name))).filter(Boolean);
+      return normModels(this, arr);
     },
     async chat(o){
       const msgs = [];
@@ -361,9 +376,7 @@ function openaiLike(cfg){
       for (const m of o.messages) msgs.push({ role: m.role, content: m.content });
       const body = { model: o.model, messages: msgs, temperature: 0.7, max_tokens: cfg.maxTokens || 2000 };
       if (cfg.extraBody) Object.assign(body, cfg.extraBody);
-      const r = await fetch(this.chatUrl, {
-        method: 'POST', headers: this.headers(o.key), body: JSON.stringify(body), signal: o.signal
-      });
+      const r = await fetch(this.chatUrl, { method: 'POST', headers: this.headers(o.key), body: JSON.stringify(body), signal: o.signal });
       const j = await readJson(r);
       if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
       const c = j.choices && j.choices[0];
@@ -378,8 +391,7 @@ function openaiLike(cfg){
 }
 
 const gemini = {
-  id: 'gemini', tier: 'free',
-  label: 'Google Gemini',
+  id: 'gemini', tier: 'free', label: 'Google Gemini',
   keyUrl: 'https://aistudio.google.com/apikey',
   keyNote: 'المفتاح من Google AI Studio (مجاني).',
   freeNote: 'طبقة مجانية بحدود استخدام يومية.',
@@ -389,10 +401,9 @@ const gemini = {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
     const j = await readJson(r);
     if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-    return (j.models || [])
-      .filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1)
-      .map(m => String(m.name || '').replace(/^models\//, ''))
-      .filter(Boolean);
+    const arr = (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1)
+      .map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean);
+    return normModels(this, arr);
   },
   async chat(o){
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(o.model) + ':generateContent?key=' + encodeURIComponent(o.key);
@@ -407,29 +418,18 @@ const gemini = {
     if (contents[0].role === 'model') contents.unshift({ role: 'user', parts: [{ text: '(بداية المحادثة)' }] });
     const body = { contents: contents };
     if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
-    const r = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: o.signal
-    });
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: o.signal });
     const j = await readJson(r);
     if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
     const cand = j.candidates && j.candidates[0];
-    if (!cand){
-      const br = j.promptFeedback && j.promptFeedback.blockReason;
-      throw new Error(br ? ('الطلب اتحجب: ' + br) : 'المزوّد رجّع رد فاضي.');
-    }
+    if (!cand){ const br = j.promptFeedback && j.promptFeedback.blockReason; throw new Error(br ? ('الطلب اتحجب: ' + br) : 'المزوّد رجّع رد فاضي.'); }
     const parts = (cand.content && cand.content.parts) || [];
     const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
-    if (!text){
-      throw new Error(cand.finishReason && cand.finishReason !== 'STOP'
-        ? 'الموديل وقف قبل ما يكتب (' + cand.finishReason + ').'
-        : 'رد فاضي.');
-    }
+    if (!text) throw new Error(cand.finishReason && cand.finishReason !== 'STOP' ? 'الموديل وقف قبل ما يكتب (' + cand.finishReason + ').' : 'رد فاضي.');
     return text;
   }
 };
 
-/* Anthropic مش OpenAI-compatible: /v1/messages + x-api-key + anthropic-version
-   + رأس المتصفح اللي بيسمح بالاتصال من صفحة ويب. */
 const anthropic = {
   id: 'anthropic', tier: 'paid', label: 'Anthropic (Claude)',
   keyUrl: 'https://console.anthropic.com/settings/keys',
@@ -437,27 +437,19 @@ const anthropic = {
   freeNote: 'مدفوع — مفيش طبقة مجانية للـ API.',
   defaultModel: '', suggest: [],
   headers(key){
-    return {
-      'Content-Type': 'application/json',
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    };
+    return { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
   },
   async listModels(key){
-    const r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: this.headers(key) });
+    const r = await fetch('https://api.anthropic.com/v1/models?limit=1000', { headers: this.headers(key) });
     const j = await readJson(r);
     if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
-    return (j.data || []).map(m => m.id).filter(Boolean);
+    return normModels(this, (j.data || []).map(m => m.id));
   },
   async chat(o){
-    const msgs = o.messages.filter(m => m.role !== 'system')
-      .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
+    const msgs = o.messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }));
     const body = { model: o.model, max_tokens: 2000, messages: msgs };
     if (o.system) body.system = o.system;
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', headers: this.headers(o.key), body: JSON.stringify(body), signal: o.signal
-    });
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: this.headers(o.key), body: JSON.stringify(body), signal: o.signal });
     const j = await readJson(r);
     if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
     const text = (j.content || []).filter(c => c.type === 'text').map(c => c.text || '').join('').trim();
@@ -490,7 +482,7 @@ const PROVIDERS = {
     suggest: ['z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'prime-intellect/intellect-4:free'],
     chatUrl: 'https://openrouter.ai/api/v1/chat/completions',
     modelsUrl: 'https://openrouter.ai/api/v1/models',
-    extraHeaders: { 'X-Title': 'Majlis' }
+    extraHeaders: { 'X-Title': 'Maestro' }
   }),
 
   mistral: openaiLike({
@@ -530,7 +522,7 @@ const PROVIDERS = {
     id: 'together', tier: 'paid', label: 'Together AI',
     keyUrl: 'https://api.together.ai/settings/api-keys',
     keyNote: 'المفتاح من Together AI Console — مدفوع: أقل شحنة 5 دولار.',
-    freeNote: 'مدفوع بالاستخدام (أقل شحنة 5 دولار). موديل Prism-ML/Ternary-Bonsai-27B سعره صفر، بس بعد الشحن.',
+    freeNote: 'مدفوع بالاستخدام (أقل شحنة 5 دولار).',
     defaultModel: 'Qwen/Qwen3.5-9B',
     suggest: ['Qwen/Qwen3.5-9B', 'deepseek-ai/DeepSeek-V4.1-Flash', 'Prism-ML/Ternary-Bonsai-27B'],
     chatUrl: 'https://api.together.ai/v1/chat/completions',
@@ -553,8 +545,7 @@ const PROVIDERS = {
     keyUrl: 'https://platform.openai.com/api-keys',
     keyNote: 'مفتاح OpenAI من المنصة — مدفوع.',
     freeNote: 'مدفوع — مفيش طبقة مجانية للـ API، المفتاح بيتحاسب بالاستخدام.',
-    defaultModel: '',
-    suggest: [],
+    defaultModel: '', suggest: [],
     chatUrl: 'https://api.openai.com/v1/chat/completions',
     modelsUrl: 'https://api.openai.com/v1/models'
   }),
@@ -586,8 +577,7 @@ const PROVIDERS = {
     keyUrl: 'https://dashboard.cohere.com/api-keys',
     keyNote: 'مفتاح Cohere التجريبي مجاني؛ الإنتاجي مدفوع.',
     freeNote: 'المفتاح التجريبي مجاني بحدود استخدام (~1000 نداء/شهر)، وبعده مفتاح إنتاجي مدفوع.',
-    defaultModel: '',
-    suggest: [],
+    defaultModel: '', suggest: [],
     chatUrl: 'https://api.cohere.ai/compatibility/v1/chat/completions',
     modelsUrl: 'https://api.cohere.ai/compatibility/v1/models'
   }),
@@ -597,352 +587,449 @@ const PROVIDERS = {
     keyUrl: 'https://endpoints.ai.cloud.ovh.net/',
     keyNote: 'توكن من OVH AI Endpoints (kepler) — فيه موديلات مجانية.',
     freeNote: 'فيه موديلات بسعر Free في كتالوج OVH AI Endpoints.',
-    defaultModel: '',
-    suggest: [],
+    defaultModel: '', suggest: [],
     chatUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
     modelsUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models'
   })
 };
 
-/* مساعدين مالهمش API عام — بيتفتحوا في المتصفح بس ومش بيردّوا في الشات */
-const SHORTCUTS = [
-  { id: 'muse', label: 'Muse (Meta)', url: 'https://muse.ai', note: 'مفيش API — بيفتح الشات بس' },
-  { id: 'hyv', label: 'Hyv', url: 'https://hyv.me', note: 'مفيش API — بيفتح الشات بس' }
-];
-
-function renderShortcuts(list){
-  const head = el('div', 'note', 'بيفتحوا شاتهم بس — مش بيردّوا هنا:');
-  head.style.margin = '14px 2px 6px';
-  list.appendChild(head);
-  SHORTCUTS.forEach(s => {
-    const card = el('div', 'pcard');
-    const row1 = el('div', 'row1');
-    row1.appendChild(el('span', 'nm', s.label));
-    card.appendChild(row1);
-    card.appendChild(el('div', 'sub', s.note));
-    const a = el('a', 'btn small', 'افتح ' + s.label);
-    a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
-    a.style.textDecoration = 'none'; a.style.display = 'inline-block';
-    card.appendChild(a);
-    list.appendChild(card);
-  });
-}
-
 const providerOf = (id) => PROVIDERS[id] || PROVIDERS.gemini;
+const readyAccounts = () => state.accounts.filter(a => a.enabled && a.key);
+const acctForProvider = (pid) => readyAccounts().filter(a => a.provider === pid);
+const hasProvider = (pid) => acctForProvider(pid).length > 0;
 
 /* =====================================================================
-   المشاركون: قراءة وكتابة
-   ===================================================================== */
-function colorFor(seed){
-  const colors = ['#5b8cff','#43d68a','#f0a35e','#c98bff','#57d3d3','#ff8fa3','#9bd35a','#e2c15a'];
-  let h = 0; for (let i = 0; i < String(seed).length; i++) h = (h * 31 + String(seed).charCodeAt(i)) % 9973;
-  return colors[h % colors.length];
+  كتالوج الموديلات — كل موديلات المزوّد، متخزّنة، وبتتجدد
+  ===================================================================== */
+function catalogOf(pid){ const c = state.catalogs[pid]; return (c && c.models) || []; }
+function modelKnown(pid, id){ return catalogOf(pid).some(m => m.id === id); }
+function modelIsFree(pid, id){
+  const m = catalogOf(pid).find(x => x.id === id);
+  if (m) return !!m.free;
+  return providerOf(pid).tier === 'free' || /:free$/i.test(String(id));
 }
-const enabledTargets = () => state.participants.filter(p => p.enabled && p.key && p.model);
-const readyCount = () => enabledTargets().length;
-
-/* =====================================================================
-   الواجهة: الثريد
-   ===================================================================== */
-function renderThread(){
-  const t = $('#thread');
-  t.innerHTML = '';
-
-  if (!state.messages.length){
-    const box = el('div', 'empty');
-    box.appendChild(el('h2', null, 'شات واحد… كل مساعدينك معاك'));
-    box.appendChild(el('div', null, 'اكتب رسالتك مرة واحدة، وكل المشاركين المفعّلين هيردّوا في نفس المحادثة.'));
-    const ol = el('ol');
-    ['اضغط «المشاركون» وضيف مساعد (اسم + مزوّد + موديل + مفتاح).',
-     'أضف كذا واحد — كل واحد بمزوّده ومفتاحه.',
-     'اكتب رسالتك وابعتها مرة واحدة.'].forEach(s => ol.appendChild(el('li', null, s)));
-    box.appendChild(ol);
-    if (!state.participants.length){
-      const chips = el('div', 'chips');
-      Object.keys(PROVIDERS).forEach(id => {
-        const b = el('button', 'btn small', '+ ' + PROVIDERS[id].label);
-        b.type = 'button';
-        b.onclick = () => { openPanel(); startAdd(id); };
-        chips.appendChild(b);
-      });
-      box.appendChild(chips);
-    } else {
-      const b = el('button', 'btn primary', 'ضيف مشارك');
-      b.type = 'button'; b.onclick = () => { openPanel(); startAdd(); };
-      box.appendChild(b);
-    }
-    t.appendChild(box);
-    return;
-  }
-
-  state.messages.forEach(m => t.appendChild(renderMessage(m)));
-  requestAnimationFrame(() => { t.scrollTop = t.scrollHeight; });
-}
-
-function renderMessage(m){
-  const wrap = el('div', 'msg ' + (m.role === 'user' ? 'me' : 'ai') + (m.error ? ' err' : ''));
-
-  const who = el('div', 'who');
-  if (m.role === 'ai'){
-    const d = el('span', 'dot'); d.style.background = colorFor(m.pid || m.name);
-    who.appendChild(d);
-    who.appendChild(el('b', null, m.name || 'مساعد'));
-    if (m.model) who.appendChild(el('span', 'pill', m.model));
-  } else {
-    who.appendChild(el('b', null, 'أنت'));
-  }
-  wrap.appendChild(who);
-
-  const bubble = el('div', 'bubble');
-  bubble.dir = 'auto';
-  if (m.pending){
-    bubble.classList.add('typing');
-    bubble.appendChild(el('span')); bubble.appendChild(el('span')); bubble.appendChild(el('span'));
-  } else if (m.error && m.text.indexOf('\n') > -1){
-    const i = m.text.indexOf('\n');
-    bubble.textContent = m.text.slice(0, i);
-    const d = el('div', 'detail');
-    d.dir = 'ltr';
-    d.textContent = m.text.slice(i + 1).trim();
-    bubble.appendChild(d);
-  } else {
-    bubble.textContent = esc(m.text);
-  }
-  wrap.appendChild(bubble);
-
-  const meta = el('div', 'meta');
-  if (m.error){
-    const retry = el('button', 'btn small', 'أعد المحاولة');
-    retry.type = 'button';
-    retry.onclick = () => retryOne(m);
-    meta.appendChild(retry);
-  } else if (!m.pending && m.role === 'ai'){
-    const copy = el('button', 'btn small ghost', 'نسخ');
-    copy.type = 'button';
-    copy.onclick = () => {
-      (navigator.clipboard ? navigator.clipboard.writeText(m.text) : Promise.reject())
-        .then(() => toast('اتنسخ')).catch(() => toast('مش قادر أنسخ هنا'));
-    };
-    meta.appendChild(copy);
-  }
-  if (m.ms) meta.appendChild(el('span', null, (m.ms / 1000).toFixed(1) + ' ث'));
-  if (meta.childNodes.length) wrap.appendChild(meta);
-
-  return wrap;
+function cacheModels(pid, models){ state.catalogs[pid] = { models: models, ts: Date.now() }; saveCat(); }
+async function refreshCatalog(pid, quiet){
+  const acct = acctForProvider(pid)[0];
+  if (!acct || !acct.key) { if (!quiet) throw new Error('محتاج مفتاح للمزوّد ده الأول.'); return null; }
+  const list = await providerOf(pid).listModels(acct.key);
+  if (list && list.length){ cacheModels(pid, list); return list; }
+  return null;
 }
 
 /* =====================================================================
-   سياق المحادثة لكل مشارك
-   ===================================================================== */
-function systemFor(p){
-  const others = state.participants.filter(x => x.id !== p.id && x.enabled).map(x => x.name).filter(Boolean);
-  const lines = [];
-  lines.push('أنت «' + (p.name || 'مساعد') + '»، واحد من كذا مساعد في شات واحد مع المستخدم.');
-  if (others.length) lines.push('المساعدون التانيين في نفس الشات: ' + others.join('، ') + '. ردّ على المستخدم من دورك أنت بس، ومتكلّمش المساعدين التانيين.');
-  lines.push('ردّ بالعربي لو المستخدم كتب بالعربي، وخليك مختصر ومباشر.');
-  if (p.system && p.system.trim()) lines.push('\nتعليمات المستخدم ليك:\n' + p.system.trim());
-  return lines.join('\n');
-}
+  أنواع المهام — الترتيب المبني على اللي اتقاس فعلاً بالتجربة
+  ===================================================================== */
+const KINDS = {
+  summarize: { label:'اختصار', pref:['openai','anthropic','gemini','openrouter','groq','mistral','qwen','cerebras','deepseek','together','xai','cohere','ovh','huggingface'],
+    why:'أقصر وأدق في الاختصار (مقاس بالتجربة)' },
+  digest: { label:'تلخيص', pref:['openai','anthropic','gemini','openrouter','groq','mistral','qwen','cerebras','deepseek','together','xai','cohere','ovh','huggingface'],
+    why:'أحسن استخراج للنقاط الأساسية' },
+  review: { label:'مراجعة لغوية', pref:['anthropic','openai','gemini','qwen','mistral','openrouter','groq','cerebras','deepseek','together','xai','cohere','ovh','huggingface'],
+    why:'أقوى في مراجعة العربي (مقاس بالتجربة)' },
+  translate: { label:'ترجمة', pref:['deepseek','anthropic','openai','gemini','qwen','mistral','openrouter','groq','cerebras','together','xai','cohere','ovh','huggingface'],
+    why:'أدق في نقل المعنى حرفيًا' },
+  numbers: { label:'تدقيق أرقام', pref:['deepseek','openai','anthropic','gemini','qwen','mistral','openrouter','groq','cerebras','together','xai','cohere','ovh','huggingface'],
+    why:'أقل تسامح مع الأرقام' },
+  research: { label:'بحث', pref:['gemini','openai','anthropic','deepseek','openrouter','qwen','mistral','groq','cerebras','together','xai','cohere','ovh','huggingface'],
+    why:'أقرب لحاجات جوجل والمعلومات العامة' },
+  general: { label:'سؤال عام', pref:['gemini','openai','anthropic','openrouter','deepseek','qwen','mistral','groq','cerebras','together','xai','cohere','ovh','huggingface'],
+    why:'أسرع رد عام' }
+};
+const KIND_ORDER = ['summarize','digest','review','translate','numbers','research','general'];
 
-function buildContext(p, uptoIndex){
-  const msgs = [];
-  for (let i = 0; i <= uptoIndex; i++){
-    const m = state.messages[i];
-    if (!m || m.pending || m.error || !m.text) continue;
-    if (m.role === 'user') msgs.push({ role: 'user', content: m.text });
-    else if (m.pid === p.id) msgs.push({ role: 'assistant', content: m.text });
-    else msgs.push({ role: 'user', content: '[' + (m.name || 'مساعد') + ']: ' + m.text });
-  }
-  return { system: systemFor(p), messages: msgs };
+const KW = {
+  summarize: ['اختصر','اختصار','باختصار','قصّر','قصره','خليه أقصر','اختصرلي','shorten','summarize briefly','tldr'],
+  digest: ['لخص','لخصلي','تلخيص','ملخص','نقاط','لخص النص','summarize','summary','bullet'],
+  review: ['راجع','مراجعة','صحح','صحّح','تصحيح','لغوي','لغوية','نحوي','إملائي','املائي','الأخطاء','اخطاء','تدقيق لغوي','أسلوب','proofread','review my','grammar','wording'],
+  translate: ['ترجم','ترجمة','ترجملي','بالانجليزي','بالإنجليزي','بالعربي','للانجليزي','translate','to english','to arabic'],
+  numbers: ['أرقام','ارقام','رقم','حساب','احسب','فاتورة','الفاتورة','إجمالي','اجمالي','تدقيق الأرقام','تأكد من الأرقام','total','invoice','amount','recalculate'],
+  research: ['ابحث','بحث','دور على','دور لي','هات لي معلومات','معلومات عن','مين ','ايه هو','إيه هو','ما هو','search','look up','find out']
+};
+const GOOGLE_KW = ['جوجل','google','جيميل','gmail','تقويم','calendar','درايف','drive','شيت','sheets','docs','مستندات','يوتيوب','youtube','خرائط','maps','meet'];
+
+function hasAny(text, list){ const t = text.toLowerCase(); return list.some(k => t.indexOf(k) > -1); }
+function isGoogleTask(text){ return hasAny(text, GOOGLE_KW); }
+
+function classify(text){
+  const t = (text || '').toLowerCase();
+  if (!t.trim()) return 'general';
+  // الترتيب مهم: الأوامر الصريحة الأول، وبعدها الطول
+  const order = ['numbers','translate','review','summarize','digest','research'];
+  for (const k of order){ if (hasAny(t, KW[k])) return k; }
+  if (t.length > 400) return 'digest';
+  return 'general';
 }
 
 /* =====================================================================
-   الإرسال
-   ===================================================================== */
-async function send(){
-  const input = $('#input');
-  const text = input.value.trim();
-  if (!text || state.busy) return;
+  اختيار المنفّذ
+  ===================================================================== */
+function pickModel(pid, acct){
+  if (acct && acct.model) return acct.model;
+  const prov = providerOf(pid);
+  const cat = catalogOf(pid);
+  if (prov.defaultModel && (!cat.length || modelKnown(pid, prov.defaultModel))) return prov.defaultModel;
+  if (cat.length) return cat[0].id;
+  return (prov.suggest && prov.suggest[0]) || '';
+}
 
-  const targets = enabledTargets();
-  if (!targets.length){
-    const withKeys = state.participants.filter(p => p.enabled && (!p.key || !p.model));
-    if (withKeys.length) toast('في مشارك مفعّل بس من غير مفتاح أو موديل — كمّل بياناته الأول.');
-    else toast('ضيف مشارك واحد على الأقل، وفعّله.');
-    openPanel();
-    return;
+function resolveTarget(kind, google, exclude){
+  const ex = exclude || [];
+  const ov = state.routing[kind];
+  if (ov && ov.provider && hasProvider(ov.provider)){
+    const acct = acctForProvider(ov.provider)[0];
+    return { provider: ov.provider, model: ov.model || pickModel(ov.provider, acct), acct: acct, why: 'اختيارك في جدول التوزيع' };
   }
-
-  input.value = ''; autoGrow();
-  const userMsg = { id: uid('m'), role: 'user', text: text, ts: Date.now() };
-  state.messages.push(userMsg);
-  const idx = state.messages.length - 1;
-
-  const skipped = state.participants.filter(p => p.enabled && (!p.key || !p.model));
-  if (targets.length && skipped.length){
-    skipped.forEach(p => {
-      state.messages.push({
-        id: uid('m'), role: 'ai', pid: p.id, name: p.name || providerOf(p.provider).label,
-        provider: p.provider, model: p.model || '', ts: Date.now(), error: true, skipped: true,
-        text: (!p.key && !p.model) ? 'بدون مفتاح وموديل — مش هيشارك في الردّ ده. كمّلهم من «تعديل».'
-            : (!p.key ? 'بدون مفتاح — مش هيشارك في الردّ ده. ضيف المفتاح من «تعديل».'
-                      : 'بدون موديل — مش هيشارك في الردّ ده. اختار موديل من «تعديل».')
-      });
-    });
-    saveM();
+  const pref = KINDS[kind].pref.slice();
+  if (google){ const i = pref.indexOf('gemini'); if (i > 0) pref.splice(i, 1); pref.unshift('gemini'); }
+  const first = pref[0];
+  const avail = pref.filter(pid => hasProvider(pid));
+  const walk = avail.filter(pid => ex.indexOf(pid) === -1).length ? avail.filter(pid => ex.indexOf(pid) === -1) : avail;
+  const skipped = walk.length && avail.length !== walk.length;
+  for (const pid of walk){
+    const acct = acctForProvider(pid)[0];
+    const model = pickModel(pid, acct);
+    let why;
+    if (google && pid === 'gemini') why = 'المهمة فيها جوجل — جيميني أضمن';
+    else if (pid === first) why = KINDS[kind].why;
+    else why = '«' + providerOf(first).label + '» مش مضاف عندك — «' + providerOf(pid).label + '» أقرب بديل';
+    if (skipped) why = 'منفّذ مختلف عن اللي قبله · ' + providerOf(pid).label;
+    return { provider: pid, model: model, acct: acct, why: why };
   }
+  const any = readyAccounts()[0];
+  if (any) return { provider: any.provider, model: pickModel(any.provider, any), acct: any, why: 'مفيش مزوّد مفضّل متاح — استخدمت اللي عندك' };
+  return null;
+}
 
-  const pending = targets.map(p => {
-    const m = { id: uid('m'), role: 'ai', pid: p.id, name: p.name || providerOf(p.provider).label,
-                provider: p.provider, model: p.model, text: '', pending: true, ts: Date.now() };
-    state.messages.push(m);
-    return m;
+function chainKinds(kind, text){
+  const out = [kind];
+  const long = (text || '').length > 180;
+  if (long && (kind === 'summarize' || kind === 'digest' || kind === 'translate')) out.push('review');
+  return out;
+}
+
+function buildSteps(text, kind, google){
+  const kinds = chainKinds(kind, text);
+  const steps = [];
+  const used = [];
+  kinds.forEach(k => {
+    const t = resolveTarget(k, google, used);
+    if (t) used.push(t.provider);
+    steps.push({ kind: k, target: t, accountId: null });
   });
+  // خطوة المراجعة تتشال لو طلعت على نفس المنفّذ بتاع الخطوة اللي قبلها (مش هتضيف حاجة)
+  if (steps.length > 1){
+    const a = steps[0], b = steps[1];
+    if (a.target && b.target && a.target.provider === b.target.provider && a.target.model === b.target.model && !state.routing[b.kind]){
+      steps.splice(1, 1);
+      a.dropped = true;
+    }
+  }
+  return steps;
+}
 
-  saveM(); renderThread(); setBusy(true);
+const SYSTEM_FOR = {
+  summarize: 'اختصر النص اللي هيجيبه المستخدم. حافظ على كل معلومة مهمة وكل رقم واسم وتاريخ زي ما هو. اكتب بالعربي الفصيح، من غير مقدمة ولا تعليق ولا جملة تمهيدية. اطلع النص المختصر بس.',
+  digest: 'لخّص النص في نقاط قصيرة مرتبة، الأهم الأول. حافظ على الأرقام والأسماء. من غير مقدمة ولا تعليق.',
+  review: 'راجع النص العربي لغويًا: صحّح النحو والإملاء وتركيب الجملة. رجّع النص كامل بعد التصحيح بس، من غير شرح ولا قائمة تغييرات ولا مقدمة.',
+  translate: 'ترجم النص: لو عربي ترجم لإنجليزي واضح، ولو إنجليزي ترجم لعربي فصيح. ترجمة أمينة للمعنى، من غير زيادة ولا شرح ولا حاشية.',
+  numbers: 'دقّق الأرقام في النص: كل رقم لازم يفضل زي ما هو، ولو فيه رقم مش متسق مع باقي النص صحّحه. رجّع النص بعد التصحيح، وبعده سطر واحد بس بأي رقم مش متأكد منه.',
+  research: 'جاوب على السؤال ده إجابة مباشرة مرتبة. لو المعلومة ممكن تكون حديثة ومش متأكد منها، قول كده في سطر واحد.',
+  general: 'جاوب بشكل مباشر ومختصر، من غير مقدمة.'
+};
+
+/* =====================================================================
+  الواجهة: الشرائح والخطة والنتيجة
+  ===================================================================== */
+function renderChips(){
+  const box = $('#typeChips');
+  box.innerHTML = '';
+  const mk = (val, label) => {
+    const b = el('button', 'chip' + ((state.kindOverride || '') === val ? ' on' : ''), label);
+    b.type = 'button';
+    b.onclick = () => { state.kindOverride = val || null; renderChips(); if (state.run) doPlan(); };
+    box.appendChild(b);
+  };
+  mk(null, 'تلقائي');
+  KIND_ORDER.forEach(k => mk(k, KINDS[k].label));
+}
+
+function currentKind(text){
+  if (state.kindOverride) return state.kindOverride;
+  return classify(text);
+}
+
+function doPlan(){
+  const text = $('#input').value.trim();
+  if (!text){ toast('اكتب المهمة أو الصق النص الأول.'); $('#input').focus(); return; }
+  if (!readyAccounts().length){ toast('ضيف مساعد بمفتاح الأول.'); openPanel(); return; }
+  const kind = currentKind(text);
+  const google = isGoogleTask(text);
+  const steps = buildSteps(text, kind, google);
+  state.run = { text: text, kind: kind, google: google, steps: steps, result: '', raws: [], ts: Date.now(), state: 'planned' };
+  saveRun();
+  $('#planCard').classList.remove('hidden');
+  $('#resultCard').classList.add('hidden');
+  renderPlan();
+  $('#planCard').scrollIntoView({ block: 'nearest' });
+}
+
+function renderPlan(){
+  const run = state.run;
+  if (!run) { $('#planCard').classList.add('hidden'); return; }
+  if (run.state === 'done' || run.state === 'partial'){ $('#planCard').classList.add('hidden'); return; }
+  $('#planCard').classList.remove('hidden');
+  $('#planType').textContent = 'النوع: ' + KINDS[run.kind].label;
+  $('#planSteps').textContent = run.steps.length + (run.steps.length === 1 ? ' خطوة' : ' خطوات');
+  const firstWhy = (run.steps[0] && run.steps[0].target && run.steps[0].target.why) || '';
+  $('#planWhy').textContent = run.google ? ('فيها جوجل · ' + firstWhy) : firstWhy;
+
+  const box = $('#steps');
+  box.innerHTML = '';
+  run.steps.forEach((st, i) => {
+    const row = el('div', 'step' + (st.state ? ' ' + st.state : ''));
+    const n = el('div', 'n', st.state === 'done' ? '✓' : (st.state === 'fail' ? '✕' : String(i + 1)));
+    row.appendChild(n);
+    const body = el('div', 'body');
+    body.appendChild(el('div', 'k', KINDS[st.kind].label));
+    const t = st.target;
+    if (!t){
+      body.appendChild(el('div', 'who', 'مفيش مساعد جاهز — ضيف واحد من «المساعدون».'));
+    } else {
+      const acct = state.accounts.find(a => a.id === (st.accountId || (t.acct && t.acct.id)));
+      const nm = (acct && acct.name) || providerOf(t.provider).label;
+      const who = el('div', 'who');
+      const dot = el('span', 'dot'); dot.style.background = colorFor(nm); dot.style.display = 'inline-block'; dot.style.marginInlineEnd = '6px';
+      who.appendChild(dot);
+      who.appendChild(document.createTextNode(nm + ' · ' + t.model + (modelIsFree(t.provider, t.model) ? ' · مجاني' : '')));
+      body.appendChild(who);
+      body.appendChild(el('div', 'why', t.why || ''));
+      if (!run.state || run.state === 'planned' || run.state === 'done' || run.state === 'failed'){
+        const sel = el('select');
+        const o0 = el('option', null, 'تلقائي · ' + ((acct && acct.name) || providerOf(t.provider).label));
+        o0.value = ''; sel.appendChild(o0);
+        readyAccounts().forEach(a => {
+          const o = el('option', null, a.name + ' · ' + pickModel(a.provider, a) + ' (' + providerOf(a.provider).label + ')');
+          o.value = a.id; sel.appendChild(o);
+        });
+        if (st.accountId) sel.value = st.accountId;
+        sel.onchange = () => {
+          if (!sel.value){ st.accountId = null; st.target = resolveTarget(st.kind, run.google); }
+          else {
+            const a = state.accounts.find(x => x.id === sel.value);
+            if (a){ st.accountId = a.id; st.target = { provider: a.provider, model: pickModel(a.provider, a), acct: a, why: 'اختيارك' }; }
+          }
+          saveRun(); renderPlan();
+        };
+        body.appendChild(sel);
+      }
+    }
+    if (st.state === 'run') body.appendChild(el('div', 'st', 'بينفّذ…'));
+    if (st.state === 'done') body.appendChild(el('div', 'st ok', 'خلص في ' + ((st.ms || 0) / 1000).toFixed(1) + ' ث'));
+    if (st.state === 'fail') body.appendChild(el('div', 'st no', st.err || 'فشل'));
+    row.appendChild(body);
+    box.appendChild(row);
+  });
+}
+
+function renderResult(){
+  const run = state.run;
+  if (!run || !run.raws || !run.raws.length){ $('#resultCard').classList.add('hidden'); return; }
+  $('#resultCard').classList.remove('hidden');
+  const doneSteps = run.raws.filter(r => r.out);
+  const total = run.raws.reduce((s, r) => s + (r.ms || 0), 0);
+  const failed = run.raws.filter(r => !r.out);
+  let meta = run.raws.length + (run.raws.length === 1 ? ' خطوة' : ' خطوات') + ' · ' + (total / 1000).toFixed(0) + ' ث';
+  if (failed.length && run.result) meta += ' · خطوة فشلت';
+  $('#resMeta').textContent = meta;
+
+  let chain = $('#resChain');
+  if (!chain){
+    chain = el('div', 'note'); chain.id = 'resChain';
+    chain.style.cssText = 'font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.6';
+    $('#resultCard').insertBefore(chain, $('#result'));
+  }
+  chain.textContent = 'الخطة: ' + run.steps.map((st, i) => {
+    const t = st.target;
+    const acct = t && state.accounts.find(a => a.id === (st.accountId || (t.acct && t.acct.id)));
+    const nm = t ? ((acct && acct.name) || providerOf(t.provider).label) : '—';
+    return KINDS[st.kind].label + ' (' + nm + ')';
+  }).join(' ← ');
+
+  const box = $('#result');
+  box.innerHTML = '';
+  box.style.color = '';
+  if (run.result){
+    box.textContent = run.result;
+    box.dir = 'auto';
+  } else {
+    box.textContent = 'مفيش نتيجة — كل الخطوات فشلت. شوف ردود المنفذين تحت.';
+    box.style.color = 'var(--err)';
+  }
+  if (!doneSteps.length) $('#resMeta').textContent = 'مفيش خطوة نجحت';
+
+  $('#rawSum').textContent = 'ردود المنفذين (' + run.raws.length + ')';
+  const raw = $('#raw');
+  raw.innerHTML = '';
+  run.raws.forEach(r => {
+    const it = el('div', 'rawitem');
+    const h = el('div', 'rh');
+    h.appendChild(el('b', null, KINDS[r.kind].label));
+    h.appendChild(document.createTextNode('· ' + r.name + ' · ' + r.model));
+    if (r.ms) h.appendChild(el('span', null, '· ' + (r.ms / 1000).toFixed(1) + ' ث'));
+    it.appendChild(h);
+    const tx = el('div', 'rt', r.out || ('✕ ' + (r.err || 'فشل')));
+    tx.dir = 'auto';
+    if (!r.out) tx.style.color = 'var(--err)';
+    it.appendChild(tx);
+    raw.appendChild(it);
+  });
+}
+
+/* =====================================================================
+  التنفيذ
+  ===================================================================== */
+function setRunning(on){
+  state.busy = on;
+  $('#btnRun').classList.toggle('hidden', on);
+  $('#btnReplan').classList.toggle('hidden', on);
+  $('#btnStop').style.display = on ? '' : 'none';
+}
+
+async function runPlan(){
+  const run = state.run;
+  if (!run || state.busy) return;
+  if (!readyAccounts().length){ toast('ضيف مساعد بمفتاح الأول.'); openPanel(); return; }
+  setRunning(true);
   state.aborts = new Set();
+  run.raws = []; run.result = ''; run.state = 'running';
+  run.steps.forEach(s => { s.state = null; s.out = ''; s.err = ''; s.ms = 0; });
+  renderPlan();
+  $('#resultCard').classList.add('hidden');
 
-  await Promise.all(pending.map(async (m) => {
-    const p = state.participants.find(x => x.id === m.pid);
-    if (!p){ m.pending = false; m.error = true; m.text = 'المشارك اتشال.'; return; }
-    const prov = providerOf(p.provider);
+  let input = run.text, last = '';
+  for (const st of run.steps){
+    const acct = state.accounts.find(a => a.id === (st.accountId || (st.target && st.target.acct && st.target.acct.id)));
+    if (!st.target || !acct){ st.state = 'fail'; st.err = 'مفيش مساعد جاهز'; renderPlan(); break; }
+    st.state = 'run'; renderPlan();
+    const prov = providerOf(st.target.provider);
+    const sys = SYSTEM_FOR[st.kind] + (acct.system && acct.system.trim() ? '\n\nتعليمات المستخدم ليك:\n' + acct.system.trim() : '');
     const started = Date.now();
     const ctl = new AbortController();
     state.aborts.add(ctl);
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, REQUEST_TIMEOUT_MS);
+    let okOut = null, errMsg = '';
     try {
-      const ctx = buildContext(p, idx);
-      const out = await prov.chat({
-        key: p.key, model: p.model, system: ctx.system, messages: ctx.messages, signal: ctl.signal
-      });
-      m.text = out; m.pending = false; m.error = false; m.ms = Date.now() - started;
-    } catch (e){
-      m.pending = false; m.error = true;
-      if (timedOut) m.text = 'المزوّد مش بيرد — استنيت ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + ' ثانية وقفلت الطلب. جرّب موديل أسرع، أو اضغط «أعد المحاولة».';
-      else if (e && e.name === 'AbortError') m.text = 'اتوقف الطلب.';
-      else m.text = (e && e.message) || 'خطأ غير معروف.';
-      m.ms = Date.now() - started;
-    } finally {
-      clearTimeout(timer); state.aborts.delete(ctl);
+      okOut = await prov.chat({ key: acct.key, model: st.target.model, system: sys, messages: [{ role: 'user', content: input }], signal: ctl.signal });
+    } catch(e){
+      errMsg = timedOut ? ('المزوّد مش بيرد — استنيت ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + ' ثانية وقفلت الطلب.')
+        : (e && e.name === 'AbortError' ? 'اتوقف الطلب.' : ((e && e.message) || 'خطأ غير معروف.'));
     }
-    saveM(); renderThread();
-  }));
-
+    clearTimeout(timer);
+    state.aborts.delete(ctl);
+    st.ms = Date.now() - started;
+    if (okOut){
+      st.out = okOut; st.state = 'done'; input = okOut; last = okOut;
+      run.raws.push({ kind: st.kind, name: acct.name || prov.label, model: st.target.model, out: okOut, ms: st.ms });
+    } else {
+      st.state = 'fail'; st.err = errMsg;
+      run.raws.push({ kind: st.kind, name: acct.name || prov.label, model: st.target.model, out: '', err: errMsg, ms: st.ms });
+      saveRun(); renderPlan();
+      break;
+    }
+    saveRun(); renderPlan();
+  }
+  run.result = last;
+  run.state = last ? (run.raws.some(r => !r.out) ? 'partial' : 'done') : 'failed';
+  setRunning(false);
   state.aborts = null;
-  setBusy(false);
-  saveM();
+  saveRun(); renderPlan(); renderResult();
+  if (last) $('#resultCard').scrollIntoView({ block: 'nearest' });
 }
 
-async function retryOne(m){
-  const p = state.participants.find(x => x.id === m.pid);
-  if (!p){ toast('المشارك ده مش موجود خلاص.'); return; }
-  if (state.busy){ toast('في رد شغّال دلوقتي — استنى يخلص.'); return; }
-  const idx = state.messages.findIndex(x => x.id === m.id);
-  if (idx < 0) return;
-  const prov = providerOf(p.provider);
-  m.pending = true; m.error = false; m.text = ''; renderThread(); setBusy(true);
-  const ctl = new AbortController();
-  state.aborts = new Set([ctl]);
-  let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, REQUEST_TIMEOUT_MS);
-  const started = Date.now();
-  try {
-    const ctx = buildContext(p, idx - 1);
-    const out = await prov.chat({ key: p.key, model: p.model, system: ctx.system, messages: ctx.messages, signal: ctl.signal });
-    m.text = out; m.pending = false; m.error = false; m.ms = Date.now() - started;
-  } catch (e){
-    m.pending = false; m.error = true;
-    if (timedOut) m.text = 'المزوّد مش بيرد — استنيت ' + Math.round(REQUEST_TIMEOUT_MS / 1000) + ' ثانية وقفلت الطلب.';
-    else if (e && e.name === 'AbortError') m.text = 'اتوقف الطلب.';
-    else m.text = (e && e.message) || 'خطأ غير معروف.';
-  } finally { clearTimeout(timer); }
-  state.aborts = null; setBusy(false); saveM(); renderThread();
-}
-
-function setBusy(b){
-  state.busy = b;
-  const btn = $('#send');
-  btn.textContent = b ? 'إيقاف' : 'إرسال';
-  btn.classList.toggle('primary', !b);
-  btn.classList.toggle('ghost', b);
+function stopRun(){
+  if (!state.aborts) return;
+  state.aborts.forEach(c => { try { c.abort(); } catch(e){} });
 }
 
 /* =====================================================================
-   لوحة المشاركين
-   ===================================================================== */
-function openPanel(){ $('#panel').classList.add('on'); $('#scrim').classList.add('on'); renderPanel(); }
+  لوحة المساعدين
+  ===================================================================== */
+function openPanel(){ $('#panel').classList.add('on'); $('#scrim').classList.add('on'); renderPanel(); kickCatalogs(); }
 function closePanel(){ $('#panel').classList.remove('on'); $('#scrim').classList.remove('on'); }
+
+function kickCatalogs(force){
+  const pids = readyAccounts().map(a => a.provider).filter((v, i, arr) => arr.indexOf(v) === i);
+  pids.forEach(pid => {
+    const c = state.catalogs[pid];
+    const stale = force || !c || !c.models || !c.models.length || (Date.now() - (c.ts || 0) > 86400000);
+    if (!stale) return;
+    refreshCatalog(pid, true).then(() => {
+      if ($('#routing')) renderRouting();
+      if (state.pickFor === pid) renderPicker();
+    }).catch(() => {});
+  });
+}
 
 function renderPanel(){
   const list = $('#plist');
   list.innerHTML = '';
-  $('#whoPill').textContent = readyCount() + ' جاهز من ' + state.participants.length;
+  $('#whoPill').textContent = readyAccounts().length + '/' + state.accounts.length;
+  $('#readyNote').textContent = readyAccounts().length + ' مساعد جاهز';
 
-  if (!state.participants.length){
-    const d = el('div', 'empty');
-    d.appendChild(el('div', null, 'لسه مفيش مشاركين. اضغط «+ ضيف» فوق.'));
+  if (!state.accounts.length){
+    const d = el('div', 'empty', 'لسه مفيش مساعدين. اضغط «+ ضيف» وحدد المزوّد والمفتاح.');
     list.appendChild(d);
-    renderShortcuts(list);
-    return;
   }
-
-  state.participants.forEach(p => {
-    const prov = providerOf(p.provider);
-    const card = el('div', 'pcard' + (p.enabled ? '' : ' off'));
-
+  state.accounts.forEach(a => {
+    const prov = providerOf(a.provider);
+    const card = el('div', 'pcard' + (a.enabled ? '' : ' off'));
     const row1 = el('div', 'row1');
-    const dot = el('span', 'dot'); dot.style.background = colorFor(p.id);
+    const dot = el('span', 'dot'); dot.style.background = colorFor(a.name || a.id);
     row1.appendChild(dot);
-    row1.appendChild(el('span', 'nm', p.name || '(بلا اسم)'));
-
+    row1.appendChild(el('span', 'nm', a.name || '(بلا اسم)'));
     const sw = el('label', 'switch');
-    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!p.enabled;
-    cb.onchange = () => { p.enabled = cb.checked; saveP(); renderPanel(); card.classList.toggle('off', !p.enabled); };
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!a.enabled;
+    cb.onchange = () => { a.enabled = cb.checked; saveP(); renderPanel(); renderPlan(); };
     sw.appendChild(cb); sw.appendChild(document.createTextNode('مفعّل'));
     row1.appendChild(sw);
     card.appendChild(row1);
-
-    card.appendChild(el('div', 'sub', prov.label + (prov.tier === 'paid' ? ' · مفتاح مدفوع' : ' · مجاني') + ' · ' + (p.model || 'بدون موديل') + ' · ' + (p.key ? 'المفتاح محفوظ' : 'بدون مفتاح')));
-
+    const cat = catalogOf(a.provider);
+    card.appendChild(el('div', 'sub', prov.label + ' · ' + (prov.tier === 'paid' ? 'مدفوع' : 'مجاني') + ' · ' + (a.model || 'بدون موديل') + ' · ' + (a.key ? 'المفتاح محفوظ' : 'بدون مفتاح') + (cat.length ? ' · ' + cat.length + ' موديل متاح' : '')));
     const btns = el('div', 'rowbtns');
+    const bModels = el('button', 'btn small', 'الموديلات');
+    bModels.type = 'button'; bModels.onclick = () => openPicker(a.provider);
     const bTest = el('button', 'btn small', 'اختبار');
-    bTest.type = 'button';
-    bTest.onclick = () => testParticipant(p, bTest);
+    bTest.type = 'button'; bTest.onclick = () => testAccount(a, bTest);
     const bEdit = el('button', 'btn small', 'تعديل');
-    bEdit.type = 'button'; bEdit.onclick = () => startEdit(p.id);
+    bEdit.type = 'button'; bEdit.onclick = () => startEdit(a.id);
     const bDel = el('button', 'btn small ghost', 'حذف');
     bDel.type = 'button';
     bDel.onclick = () => {
-      if (!confirm('تحذف «' + (p.name || '') + '»؟ المفتاح هيتشال من المتصفح.')) return;
-      state.participants = state.participants.filter(x => x.id !== p.id);
-      saveP(); renderPanel(); renderThread();
+      if (!confirm('تحذف «' + (a.name || '') + '»؟ المفتاح هيتشال من المتصفح.')) return;
+      state.accounts = state.accounts.filter(x => x.id !== a.id); saveP(); renderPanel(); renderPlan();
     };
-    btns.appendChild(bTest); btns.appendChild(bEdit); btns.appendChild(bDel);
+    [bModels, bTest, bEdit, bDel].forEach(b => btns.appendChild(b));
     card.appendChild(btns);
-
-    const out = el('div', 'testout'); out.id = 'test-' + p.id;
+    const out = el('div', 'testout'); out.id = 'test-' + a.id;
     card.appendChild(out);
-
     list.appendChild(card);
   });
-  renderShortcuts(list);
+  renderRouting();
 }
 
-async function testParticipant(p, btn){
-  const out = $('#test-' + p.id);
-  if (!p.key){ out.textContent = 'مفيش مفتاح محفوظ.'; return; }
-  if (!p.model){ out.textContent = 'مفيش موديل.'; return; }
-  btn.disabled = true; out.textContent = 'بجرّب…';
-  const prov = providerOf(p.provider);
+async function testAccount(a, btn){
+  const out = $('#test-' + a.id);
+  if (!a.key){ out.textContent = 'مفيش مفتاح محفوظ.'; return; }
+  const model = pickModel(a.provider, a);
+  if (!model){ out.textContent = 'مفيش موديل — اختار واحد من «الموديلات».'; return; }
+  btn.disabled = true; out.textContent = 'بجرّب ' + model + '…'; out.style.color = 'var(--muted)';
   try {
-    const txt = await prov.chat({
-      key: p.key, model: p.model, system: 'اختبار اتصال. ردّ بكلمة واحدة بس.',
-      messages: [{ role: 'user', content: 'اكتب كلمة: جاهز' }]
-    });
-    out.textContent = '✓ شغّال — رد: ' + txt.slice(0, 80);
+    const txt = await providerOf(a.provider).chat({ key: a.key, model: model, system: 'اختبار اتصال. ردّ بكلمة واحدة بس.', messages: [{ role: 'user', content: 'اكتب كلمة: جاهز' }] });
+    out.textContent = '✓ شغّال — ' + model + ' رد: ' + txt.slice(0, 60);
     out.style.color = 'var(--ok)';
-  } catch (e){
+  } catch(e){
     out.textContent = '✕ ' + ((e && e.message) || 'فشل');
     out.style.color = 'var(--err)';
   }
@@ -950,8 +1037,8 @@ async function testParticipant(p, btn){
 }
 
 /* =====================================================================
-   فورم الإضافة/التعديل
-   ===================================================================== */
+  فورم المساعد
+  ===================================================================== */
 function fillProviderSelect(){
   const sel = $('#f-provider');
   sel.innerHTML = '';
@@ -960,7 +1047,6 @@ function fillProviderSelect(){
     o.value = id; sel.appendChild(o);
   });
 }
-
 function onProviderChange(){
   const prov = providerOf($('#f-provider').value);
   const note = $('#f-provnote');
@@ -972,47 +1058,38 @@ function onProviderChange(){
   const a = el('a', null, 'هات المفتاح من هنا');
   a.href = prov.keyUrl; a.target = '_blank'; a.rel = 'noopener';
   note.appendChild(a);
-
   $('#f-keynote').textContent = prov.keyNote || '';
   $('#f-model').placeholder = prov.defaultModel || 'اسم الموديل';
-  const dl = $('#models');
-  dl.innerHTML = '';
-  (prov.suggest || []).forEach(m => { const o = el('option'); o.value = m; dl.appendChild(o); });
-  $('#f-modelnote').textContent = (prov.suggest || []).length ? 'المقترحات من عندنا — اضغط «جيب الموديلات» تجيب القائمة الحقيقية.' : '';
+  const cat = catalogOf(prov.id);
+  $('#f-modelnote').textContent = cat.length ? (cat.length + ' موديل متاح عند المزوّد ده — اضغط «جيب الموديلات» تختار من القائمة.') : 'لسه مجبتش موديلات المزوّد ده — اضغط «جيب الموديلات».';
 }
-
 function startAdd(providerId){
   state.editingId = null;
-  const form = $('#pform');
-  form.classList.remove('hidden');
+  $('#pform').classList.remove('hidden');
   $('#f-name').value = '';
   const pid = providerId || Object.keys(PROVIDERS)[0];
   $('#f-provider').value = pid;
   onProviderChange();
   $('#f-model').value = providerOf(pid).defaultModel || '';
-  $('#f-key').value = '';
-  $('#f-system').value = '';
+  $('#f-key').value = ''; $('#f-system').value = '';
   $('#btnSave').textContent = 'حفظ';
   $('#f-name').focus();
   $('#panel').querySelector('.panel-body').scrollTop = 0;
 }
-
 function startEdit(id){
-  const p = state.participants.find(x => x.id === id);
-  if (!p) return;
+  const a = state.accounts.find(x => x.id === id);
+  if (!a) return;
   state.editingId = id;
-  const form = $('#pform');
-  form.classList.remove('hidden');
-  $('#f-name').value = p.name || '';
-  $('#f-provider').value = p.provider;
+  $('#pform').classList.remove('hidden');
+  $('#f-name').value = a.name || '';
+  $('#f-provider').value = a.provider;
   onProviderChange();
-  $('#f-model').value = p.model || '';
-  $('#f-key').value = p.key || '';
-  $('#f-system').value = p.system || '';
+  $('#f-model').value = a.model || '';
+  $('#f-key').value = a.key || '';
+  $('#f-system').value = a.system || '';
   $('#btnSave').textContent = 'تحديث';
   $('#f-name').focus();
 }
-
 function saveForm(e){
   if (e) e.preventDefault();
   const name = $('#f-name').value.trim();
@@ -1020,110 +1097,177 @@ function saveForm(e){
   const model = $('#f-model').value.trim();
   const key = $('#f-key').value.trim();
   const system = $('#f-system').value;
-  if (!name){ toast('اكتب اسم للمشارك.'); $('#f-name').focus(); return; }
-  if (!model && !key){ toast('اتحفظ من غير موديل ومفتاح — كمّلهم بعدين من «تعديل».'); }
-
+  if (!name){ toast('اكتب اسم للمساعد.'); $('#f-name').focus(); return; }
+  if (!model) toast('من غير موديل المساعد مش هيشتغل — اختاره من «جيب الموديلات».');
   if (state.editingId){
-    const p = state.participants.find(x => x.id === state.editingId);
-    if (p) Object.assign(p, { name: name, provider: provider, model: model, key: key, system: system });
+    const a = state.accounts.find(x => x.id === state.editingId);
+    if (a) Object.assign(a, { name: name, provider: provider, model: model, key: key, system: system });
   } else {
-    state.participants.push({ id: uid('p'), name: name, provider: provider, model: model, key: key, system: system, enabled: true });
+    state.accounts.push({ id: uid('p'), name: name, provider: provider, model: model, key: key, system: system, enabled: true });
   }
   state.editingId = null;
   $('#pform').classList.add('hidden');
-  saveP(); renderPanel(); renderThread();
+  saveP(); renderPanel(); renderPlan();
   toast('اتحفظ.');
+  if (key) refreshCatalog(provider, true).then(() => { renderPanel(); if (state.pickFor === provider) renderPicker(); }).catch(() => {});
 }
 
-async function fetchModels(){
-  const prov = providerOf($('#f-provider').value);
-  const key = $('#f-key').value.trim();
-  const btn = $('#btnModels');
-  const note = $('#f-modelnote');
-  btn.disabled = true; const old = btn.textContent; btn.textContent = '…';
-  try {
-    const list = await prov.listModels(key);
-    if (!list.length) throw new Error('المزوّد رجّع قائمة فاضية.');
-    const dl = $('#models');
-    dl.innerHTML = '';
-    list.slice(0, 400).forEach(m => { const o = el('option'); o.value = m; dl.appendChild(o); });
-    note.textContent = 'جبت ' + list.length + ' موديل. اكتب في الخانة أو اختار من القائمة.';
-    note.style.color = 'var(--ok)';
-    if (!$('#f-model').value && list.length){ $('#f-model').value = list.indexOf(prov.defaultModel) >= 0 ? prov.defaultModel : list[0]; }
-  } catch (e){
-    note.textContent = '✕ ' + ((e && e.message) || 'مش قادر أجيب الموديلات');
-    note.style.color = 'var(--err)';
+/* =====================================================================
+  منتقي الموديلات — كل موديلات المزوّد، ومعلّم المجاني
+  ===================================================================== */
+function buildPicker(){
+  const s = el('section');
+  s.id = 'picker';
+  s.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:57;display:none;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.45)';
+  const sh = el('div', 'sh');
+  sh.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:10px';
+  const b = el('b', null, 'الموديلات'); b.style.fontSize = '15px'; b.style.marginInlineEnd = 'auto';
+  sh.appendChild(b);
+  const cnt = el('span', 'ver'); cnt.id = 'pkCount'; sh.appendChild(cnt);
+  const x = el('button', 'btn small ghost', 'إغلاق'); x.type = 'button'; x.id = 'pkClose'; sh.appendChild(x);
+  s.appendChild(sh);
+
+  const row = el('div', 'row'); row.style.marginTop = '0';
+  const q = el('input'); q.type = 'text'; q.id = 'pkSearch'; q.placeholder = 'فلتر باسم الموديل…';
+  q.style.cssText = 'flex:1 1 auto;min-width:0;background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:8px 11px;outline:none';
+  row.appendChild(q);
+  const f = el('button', 'btn small', 'مجاني بس'); f.type = 'button'; f.id = 'pkFree';
+  row.appendChild(f);
+  const g = el('button', 'btn small', 'جيب من المزوّد'); g.type = 'button'; g.id = 'pkFetch';
+  row.appendChild(g);
+  s.appendChild(row);
+  const note = el('div', 'note'); note.id = 'pkNote';
+  note.style.cssText = 'font-size:11.5px;color:var(--muted);margin:8px 0 4px;line-height:1.6';
+  s.appendChild(note);
+  const list = el('div'); list.id = 'pkList';
+  s.appendChild(list);
+  document.body.appendChild(s);
+
+  x.onclick = () => { $('#picker').style.display = 'none'; state.pickFor = null; };
+  q.oninput = () => { state.pkQuery = q.value.trim().toLowerCase(); renderPicker(); };
+  f.onclick = () => { state.pkFree = !state.pkFree; f.classList.toggle('primary', state.pkFree); renderPicker(); };
+  g.onclick = async () => {
+    const pid = state.pickFor; if (!pid) return;
+    g.disabled = true; const old = g.textContent; g.textContent = '…';
+    try { await refreshCatalog(pid, false); renderPicker(); renderPanel(); }
+    catch(e){ $('#pkNote').textContent = '✕ ' + ((e && e.message) || 'مش قادر أجيب الموديلات'); $('#pkNote').style.color = 'var(--err)'; }
+    g.disabled = false; g.textContent = old;
+  };
+}
+
+function openPicker(pid){
+  state.pickFor = pid; state.pkQuery = ''; state.pkFree = false;
+  $('#picker').style.display = 'block';
+  $('#pkSearch').value = '';
+  $('#pkFree').classList.remove('primary');
+  renderPicker();
+  const c = state.catalogs[pid];
+  if (!c || !c.models || !c.models.length) refreshCatalog(pid, true).then(() => renderPicker()).catch(e => {
+    $('#pkNote').textContent = '✕ ' + ((e && e.message) || 'مش قادر أجيب الموديلات');
+    $('#pkNote').style.color = 'var(--err)';
+  });
+}
+
+function renderPicker(){
+  const pid = state.pickFor;
+  if (!pid || !$('#picker')) return;
+  const prov = providerOf(pid);
+  const cat = catalogOf(pid);
+  let models = cat.length ? cat.slice() : (prov.defaultModel ? [{ id: prov.defaultModel, free: prov.tier === 'free' }] : []);
+  if (!cat.length && (prov.suggest || []).length){
+    prov.suggest.forEach(s => { if (!models.some(m => m.id === s)) models.push({ id: s, free: /:free$/i.test(s) || prov.tier === 'free' }); });
   }
-  btn.disabled = false; btn.textContent = old;
+  const all = models.length;
+  if (state.pkFree) models = models.filter(m => m.free);
+  if (state.pkQuery) models = models.filter(m => m.id.toLowerCase().indexOf(state.pkQuery) > -1);
+  models.sort((a, b) => (b.free ? 1 : 0) - (a.free ? 1 : 0) || a.id.localeCompare(b.id));
+  $('#pkCount').textContent = models.length + '/' + all;
+  $('#pkNote').textContent = cat.length
+    ? ('كل موديلات ' + prov.label + ' زي ما المزوّد رجّعها (' + all + '). علامة «مجاني» من سعر المزوّد لو بيقول، وإلا من طبقة المزوّد.')
+    : ('لسه مفيش قائمة محفوظة — دي مقترحاتنا. اضغط «جيب من المزوّد» تجيب كل الموديلات.');
+  $('#pkNote').style.color = 'var(--muted)';
+  const list = $('#pkList');
+  list.innerHTML = '';
+  if (!models.length){
+    list.appendChild(el('div', 'empty', cat.length ? 'مفيش موديل مطابق للفلتر.' : 'مفيش موديلات — اضغط «جيب من المزوّد».'));
+    return;
+  }
+  const cur = $('#f-model').value.trim();
+  models.slice(0, 600).forEach(m => {
+    const b = el('button', 'pcard');
+    b.type = 'button';
+    b.style.cssText = 'display:block;width:100%;text-align:start;margin-bottom:6px;padding:8px 10px';
+    if (m.id === cur) b.style.borderColor = '#3a5a92';
+    const top = el('div', 'row1');
+    top.appendChild(el('span', 'nm', m.id));
+    const tag = el('span', 'pill', m.free ? 'مجاني' : 'مدفوع');
+    tag.style.marginInlineStart = 'auto';
+    if (!m.free) tag.style.background = '#2a2415', tag.style.color = '#f0c86a', tag.style.borderColor = '#4a3d18';
+    top.appendChild(tag);
+    b.appendChild(top);
+    b.onclick = () => { $('#f-model').value = m.id; $('#picker').style.display = 'none'; state.pickFor = null; toast('الموديل: ' + m.id); };
+    list.appendChild(b);
+  });
 }
 
 /* =====================================================================
-   التشغيل
-   ===================================================================== */
-function autoGrow(){
-  const t = $('#input');
-  t.style.height = 'auto';
-  t.style.height = Math.min(t.scrollHeight, 150) + 'px';
+  جدول التوزيع — أي موديل من أي مزوّد عندك
+  ===================================================================== */
+function renderRouting(){
+  const box = $('#routing');
+  if (!box) return;
+  box.innerHTML = '';
+  const pids = readyAccounts().map(a => a.provider).filter((v, i, arr) => arr.indexOf(v) === i);
+  if (!pids.length){ box.appendChild(el('div', 'empty', 'ضيف مساعد الأول عشان الجدول يبقى له معنى.')); return; }
+  KIND_ORDER.forEach(k => {
+    const row = el('div', 'rt-row');
+    row.appendChild(el('div', 'k', KINDS[k].label));
+    const sel = el('select');
+    const auto = el('option', null, 'تلقائي · ' + autoLabel(k));
+    auto.value = ''; sel.appendChild(auto);
+    pids.forEach(pid => {
+      const prov = providerOf(pid);
+      const g = el('optgroup'); g.label = prov.label;
+      const cat = catalogOf(pid);
+      let list;
+      if (cat.length) list = cat.slice();
+      else {
+        list = [];
+        if (prov.defaultModel) list.push({ id: prov.defaultModel, free: prov.tier === 'free' });
+        (prov.suggest || []).forEach(s => { if (!list.some(m => m.id === s)) list.push({ id: s, free: /:free$/i.test(s) || prov.tier === 'free' }); });
+      }
+      list.sort((a, b) => (b.free ? 1 : 0) - (a.free ? 1 : 0) || a.id.localeCompare(b.id));
+      list.slice(0, 400).forEach(m => {
+        const o = el('option', null, m.id + (m.free ? ' · مجاني' : ' · مدفوع') + (cat.length ? '' : ' (مقترح)'));
+        o.value = pid + '|' + m.id;
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    });
+    const ov = state.routing[k];
+    if (ov && ov.provider) sel.value = ov.provider + '|' + ov.model;
+    sel.onchange = () => {
+      if (!sel.value) delete state.routing[k];
+      else { const parts = sel.value.split('|'); state.routing[k] = { provider: parts[0], model: parts.slice(1).join('|') }; }
+      saveRoute();
+      if (state.run && state.run.state === 'planned') doPlan();
+      renderRouting();
+    };
+    row.appendChild(sel);
+    box.appendChild(row);
+  });
 }
 
-function init(){
-  if (bootApplied()) return;
-  load();
-  fillProviderSelect();
-  renderThread();
-  renderPanel();
-
-  $('#f-provider').addEventListener('change', () => {
-    onProviderChange();
-    const prov = providerOf($('#f-provider').value);
-    $('#f-model').value = prov.defaultModel || '';
-  });
-
-  $('#btnPanel').onclick = openPanel;
-  $('#btnClosePanel').onclick = closePanel;
-  $('#scrim').onclick = closePanel;
-  $('#btnAdd').onclick = () => startAdd();
-  $('#btnCancel').onclick = () => { state.editingId = null; $('#pform').classList.add('hidden'); };
-  $('#pform').addEventListener('submit', saveForm);
-  $('#btnModels').onclick = fetchModels;
-  $('#btnEye').onclick = () => {
-    const k = $('#f-key');
-    const on = k.type === 'password';
-    k.type = on ? 'text' : 'password';
-    $('#btnEye').textContent = on ? 'إخفاء' : 'إظهار';
-  };
-
-  $('#send').onclick = () => {
-    if (state.busy && state.aborts){ state.aborts.forEach(c => { try { c.abort(); } catch(e){} }); }
-    else send();
-  };
-  $('#input').addEventListener('input', autoGrow);
-  $('#input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){
-      e.preventDefault();
-      if (!state.busy) send();
-    }
-  });
-
-  $('#btnNew').onclick = () => {
-    if (!state.messages.length) return;
-    if (!confirm('تبدأ محادثة جديدة؟ الرسائل هتتشال (المشاركين والمفاتيح هيفضلوا).')) return;
-    state.messages = []; saveM(); renderThread();
-  };
-
-  $('#btnHelp').onclick = () => $('#panelHelp').classList.toggle('hidden');
-  $('#btnCheck').onclick = checkUpdate;
-  $('#btnApply').onclick = applyUpdate;
-  $('#btnRollback').onclick = rollbackUpdate;
-  updUi();
-
-  // لو في مشاركين محفوظين، محدّثش الحالة في الشات
-  if (state.participants.length) $('#whoPill').textContent = readyCount() + ' جاهز من ' + state.participants.length;
+function autoLabel(k){
+  const t = resolveTarget(k, false);
+  if (!t) return 'مفيش مساعد';
+  const a = state.accounts.find(x => x.id === (t.acct && t.acct.id));
+  return ((a && a.name) || providerOf(t.provider).label) + ' · ' + t.model;
 }
 
 /* =====================================================================
-   التحديثات الموقّعة (Ed25519)
-   ===================================================================== */
+  التحديثات الموقّعة (Ed25519) — نفس آلية 1.3.x بالحرف
+  ===================================================================== */
 const KEY_UP_APPLIED = 'majlis.v1.update.applied';
 const KEY_UP_PREV = 'majlis.v1.update.prev';
 let runningHtml = null;
@@ -1137,10 +1281,7 @@ function b64Bytes(b64){
   return out;
 }
 function bytesHex(buf){ return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join(''); }
-async function sha256Hex(text){
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return bytesHex(d);
-}
+async function sha256Hex(text){ const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return bytesHex(d); }
 async function verifySig(msg, sigB64){
   if (!(window.crypto && crypto.subtle && crypto.subtle.importKey)) throw new Error('المتصفح ده مش بيدعم التحقق من التوقيع — مش هيتم أي تحديث.');
   let key;
@@ -1184,32 +1325,21 @@ async function checkUpdate(){
       return;
     }
     const ok = await verifySig('v1|' + m.version + '|' + m.date + '|' + m.sha256, m.sig);
-    if (!ok){
-      updOut('✕ التوقيع غلط — النسخة دي مش من المالك. مفيش أي حاجة هتتثبت.', false);
-      return;
-    }
+    if (!ok){ updOut('✕ التوقيع غلط — النسخة دي مش من المالك. مفيش أي حاجة هتتثبت.', false); return; }
     if (m.version === APP_VERSION){ updOut('✓ إنت على آخر نسخة (' + APP_VERSION + ' — ' + m.date + ').', true); return; }
     pendingUpdate = { version: m.version, date: m.date, html: html };
     updOut('✓ نسخة ' + m.version + ' بتاريخ ' + m.date + ' — التوقيع سليم. دوس «ثبّت التحديث» لو عايزها.', true);
     $('#btnApply').classList.remove('hidden');
   } catch(e){
     updOut('✕ ' + ((e && e.message) || 'مش قادر أتحقق من التحديث.'), false);
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled = false; }
 }
 async function applyUpdate(){
   if (!pendingUpdate) return;
   const cur = await currentHtmlText();
-  if (cur){
-    try { localStorage.setItem(KEY_UP_PREV, JSON.stringify({ version: APP_VERSION, date: new Date().toISOString().slice(0,10), html: cur })); } catch(e){}
-  }
-  try {
-    localStorage.setItem(KEY_UP_APPLIED, JSON.stringify({ version: pendingUpdate.version, date: pendingUpdate.date, html: pendingUpdate.html }));
-  } catch(e){
-    updOut('✕ مفيش مساحة لحفظ النسخة الجديدة — التحديث ما اتطبقش.', false);
-    return;
-  }
+  if (cur){ try { localStorage.setItem(KEY_UP_PREV, JSON.stringify({ version: APP_VERSION, date: new Date().toISOString().slice(0,10), html: cur })); } catch(e){} }
+  try { localStorage.setItem(KEY_UP_APPLIED, JSON.stringify({ version: pendingUpdate.version, date: pendingUpdate.date, html: pendingUpdate.html })); }
+  catch(e){ updOut('✕ مفيش مساحة لحفظ النسخة الجديدة — التحديث ما اتطبقش.', false); return; }
   swapDocument(pendingUpdate.html);
 }
 function rollbackUpdate(){
@@ -1226,9 +1356,88 @@ function bootApplied(){
   const ap = storeGet(KEY_UP_APPLIED);
   if (!ap || !ap.html) return false;
   runningHtml = ap.html;
-  if (ap.version === APP_VERSION) return false;   // إحنا بالفعل النسخة دي
+  if (ap.version === APP_VERSION) return false;
   swapDocument(ap.html);
   return true;
+}
+
+/* =====================================================================
+  التشغيل
+  ===================================================================== */
+function openUpd(){ $('#updSheet').classList.remove('hidden'); $('#updScrim').classList.add('on'); updUi(); }
+function closeUpd(){ $('#updSheet').classList.add('hidden'); $('#updScrim').classList.remove('on'); }
+
+function init(){
+  if (bootApplied()) return;
+  load();
+  buildPicker();
+  fillProviderSelect();
+  renderChips();
+  renderPanel();
+  updUi();
+
+  if (state.run && state.run.text){
+    $('#input').value = state.run.text;
+    renderPlan();
+    if (state.run.raws && state.run.raws.length) renderResult();
+  }
+
+  $('#btnPlan').onclick = () => doPlan();
+  $('#btnReplan').onclick = () => doPlan();
+  $('#btnRun').onclick = () => runPlan();
+  $('#btnStop').onclick = () => stopRun();
+  $('#btnClear').onclick = () => {
+    if (state.busy){ toast('في تنفيذ شغّال.'); return; }
+    $('#input').value = '';
+    state.run = null; state.kindOverride = null;
+    saveRun(); renderChips(); renderPlan();
+    $('#resultCard').classList.add('hidden');
+  };
+  $('#btnCopy').onclick = () => {
+    const t = (state.run && state.run.result) || '';
+    if (!t) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+      .then(() => toast('اتنسخ')).catch(() => toast('مش قادر أنسخ هنا'));
+  };
+  $('#input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing){ e.preventDefault(); doPlan(); }
+  });
+
+  $('#btnPanel').onclick = openPanel;
+  // تحديث كتالوج الموديلات في الخلفية عند كل تشغيل — مش بيوقف الواجهة
+  setTimeout(() => kickCatalogs(true), 500);
+  $('#btnClosePanel').onclick = closePanel;
+  $('#scrim').onclick = closePanel;
+  $('#btnAdd').onclick = () => startAdd();
+  $('#btnCancel').onclick = () => { state.editingId = null; $('#pform').classList.add('hidden'); };
+  $('#pform').addEventListener('submit', saveForm);
+  $('#f-provider').addEventListener('change', () => {
+    onProviderChange();
+    const prov = providerOf($('#f-provider').value);
+    $('#f-model').value = prov.defaultModel || '';
+  });
+  $('#btnModels').onclick = () => openPicker($('#f-provider').value);
+  $('#btnEye').onclick = () => {
+    const k = $('#f-key');
+    const on = k.type === 'password';
+    k.type = on ? 'text' : 'password';
+    $('#btnEye').textContent = on ? 'إخفاء' : 'إظهار';
+  };
+  $('#btnRtHelp').onclick = () => $('#rtHelp').classList.toggle('hidden');
+  $('#btnRtReset').onclick = () => {
+    if (!confirm('ترجّع جدول التوزيع للافتراضي؟')) return;
+    state.routing = {}; saveRoute(); renderRouting();
+    if (state.run && state.run.state === 'planned') doPlan();
+    toast('رجع للافتراضي.');
+  };
+
+  $('#btnUpd').onclick = openUpd;
+  $('#btnCloseUpd').onclick = closeUpd;
+  $('#updScrim').onclick = closeUpd;
+  $('#btnUpdHelp').onclick = () => $('#updHelp').classList.toggle('hidden');
+  $('#btnCheck').onclick = checkUpdate;
+  $('#btnApply').onclick = applyUpdate;
+  $('#btnRollback').onclick = rollbackUpdate;
 }
 
 document.addEventListener('DOMContentLoaded', init);
