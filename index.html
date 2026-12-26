@@ -159,6 +159,7 @@
     main#thread{padding:12px 10px 4px}
     .bubble{font-size:14.5px}
   }
+  .hidden{display:none !important}
 </style>
 </head>
 <body>
@@ -189,19 +190,19 @@
 <aside id="panel" aria-label="المشاركون">
   <div class="panel-head">
     <b>المشاركون</b>
+    <button class="btn small ghost" id="btnHelp" title="تفاصيل">؟</button>
     <button class="btn small" id="btnAdd">+ ضيف</button>
     <button class="btn small ghost" id="btnClosePanel">إغلاق</button>
   </div>
   <div class="panel-body">
-    <div class="warn">
-      <b>المفاتيح بتتخزن هنا بس.</b>
-      كل مفتاح بتكتبه بيتخزن في ذاكرة المتصفح على الجهاز ده (localStorage)، وبيتبعت للمزوّد صاحبه بس — مفيش سيرفر في النص.
-      أي حد يفتح المتصفح ده على الجهاز ده يقدر يشوفها، ومتزامنش المتصفح ده مع أجهزة تانية لو مش عايز كده.
+    <div class="note hidden" id="panelHelp" style="margin:0 0 10px">
+      <b>المفاتيح بتتخزن هنا بس.</b> كل مفتاح بيتخزن في ذاكرة المتصفح على الجهاز ده (localStorage) وبيتبعت للمزوّد صاحبه بس — مفيش سيرفر في النص. أي حد يفتح المتصفح ده على الجهاز ده يقدر يشوفها.
+      <br><br>
+      <b>التحديثات:</b> التطبيق بيتحقق من توقيع التحديث قبل أي تثبيت، ومفيش تحديث بيتطبق لوحده.
     </div>
 
     <div class="pcard" id="updCard">
       <div class="row1"><b class="nm">التحديثات</b><span class="pill" id="updVer">—</span></div>
-      <div class="sub" id="updNote">التطبيق بيتحقق من توقيع التحديث قبل أي تثبيت. مفيش تحديث بيتطبق لوحده.</div>
       <div class="rowbtns">
         <button class="btn small" id="btnCheck" type="button">تحقق من تحديث</button>
         <button class="btn small primary hidden" id="btnApply" type="button">ثبّت التحديث</button>
@@ -260,7 +261,7 @@
 /* =====================================================================
    التخزين
    ===================================================================== */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const UPDATE_PUBKEY = '0ZlwCcc4gn7oOwFiD00uRdjENG6nbDdQ60PpRPkRpZw='; /* Ed25519 public key — the private key never ships */
 const UPDATE_MANIFEST = (new URLSearchParams(location.search).get('manifest')) || 'https://mahmoudabdo98.github.io/majlis/manifest.json';
 const KEY_P = 'majlis.v1.participants';
@@ -609,8 +610,8 @@ const SHORTCUTS = [
 ];
 
 function renderShortcuts(list){
-  const head = el('div', 'note', 'مساعدين مالهمش API عام — دول بيتفتحوا في المتصفح، ومش بيردّوا في المحادثة دي:');
-  head.style.margin = '16px 2px 8px';
+  const head = el('div', 'note', 'بيفتحوا شاتهم بس — مش بيردّوا هنا:');
+  head.style.margin = '14px 2px 6px';
   list.appendChild(head);
   SHORTCUTS.forEach(s => {
     const card = el('div', 'pcard');
@@ -1109,6 +1110,7 @@ function init(){
     state.messages = []; saveM(); renderThread();
   };
 
+  $('#btnHelp').onclick = () => $('#panelHelp').classList.toggle('hidden');
   $('#btnCheck').onclick = checkUpdate;
   $('#btnApply').onclick = applyUpdate;
   $('#btnRollback').onclick = rollbackUpdate;
