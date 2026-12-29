@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#070a11">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="مجلس — مساعدين ذكاء اصطناعي في محادثة واحدة، بمفاتيحك أنت.">
+<title>مجلس — مساعدين في محادثة واحدة</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#070a11; --bg2:#0b1120; --card:#121a2a; --card2:#162034; --line:#22304b;
+  --txt:#e9eefb; --muted:#8fa0be; --dim:#64748b;
+  --acc:#6d8cff; --acc2:#3ddbb0; --warn:#f5c451; --err:#ff7b7b;
+  --r:16px; --sh:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:
+    radial-gradient(1200px 600px at 80% -10%, #14244a 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, #10283a 0%, transparent 55%),
+    var(--bg);
+  color:var(--txt);font:15px/1.75 "Noto Kufi Arabic","Cairo","Segoe UI",Tahoma,system-ui,sans-serif;
+  overscroll-behavior-y:none;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.hidden{display:none!important}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:820px;margin:0 auto;position:relative}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));
+  background:linear-gradient(180deg,#0b1120f2,#0b1120cc);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:19px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#08101f;box-shadow:0 6px 18px #6d8cff33}
+.brand{display:flex;flex-direction:column;line-height:1.25;margin-inline-end:auto;min-width:0}
+.brand b{font-size:17px;letter-spacing:.3px}
+.brand i{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:17px;transition:.15s}
+.hbtn:active{transform:scale(.94);background:var(--card2)}
+.badge{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.badge.warn{color:var(--warn);border-color:#4a3d1a;background:#241d0d}
+.badge.ok{color:var(--acc2);border-color:#1c4a3c;background:#0e2a22}
+
+/* ---------- modes ---------- */
+.modes{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #1a2438}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:5px 14px;border-radius:9px;font-size:13px;color:var(--muted);transition:.15s}
+.seg button.on{background:linear-gradient(135deg,#25365c,#1d2b49);color:#fff;box-shadow:inset 0 0 0 1px #35507f}
+.modehint{font-size:11px;color:var(--dim);flex:1;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- thread ---------- */
+main{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.msg{display:flex;gap:9px;align-items:flex-start;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.me{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;font-weight:700;font-size:14px;
+  color:#08101f;background:var(--c,#6d8cff);box-shadow:0 3px 10px #0006}
+.msg .body{max-width:min(84%,620px);min-width:0}
+.meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:3px;flex-wrap:wrap}
+.msg.me .meta{justify-content:flex-end}
+.meta b{font-size:12px;color:#cdd9f0}
+.meta .mdl{color:var(--dim);font-size:10px;border:1px solid #24304a;border-radius:6px;padding:0 5px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.txt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.msg.me .txt{background:linear-gradient(135deg,#22304f,#1a2540);border-color:#2f4570}
+.msg.err .txt{border-color:#5a2626;background:#1e1416;color:#ffc9c9}
+.acts{display:flex;gap:10px;margin-top:4px;font-size:11px;color:var(--dim);opacity:.9}
+.acts button{font-size:11px;color:var(--dim);padding:0}
+.acts button:hover{color:var(--acc)}
+.act-tag{display:inline-block;font-size:10px;color:var(--acc2);border:1px solid #1c4a3c;background:#0c231d;border-radius:6px;padding:0 6px;margin-bottom:5px}
+
+/* typing */
+.dots{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--acc);display:block;animation:bounce 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s;background:var(--acc2)}
+.dots i:nth-child(3){animation-delay:.3s;background:var(--warn)}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-4px);opacity:1}}
+
+/* ---------- empty state ---------- */
+.empty{margin:auto;text-align:center;padding:18px 8px;max-width:460px}
+.empty .big{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;font-size:30px;font-weight:800;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#08101f;box-shadow:0 14px 40px #6d8cff2e}
+.empty h2{margin:0 0 6px;font-size:17px}
+.empty p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),#5f7cf0);border-color:transparent;color:#08101f;font-weight:700}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 11px;font-size:12px;border-radius:10px}
+.btn.danger{color:var(--err);border-color:#4a2222;background:#1c1214}
+
+/* ---------- composer ---------- */
+.composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#070a11f7,#070a11cc);
+  border-top:1px solid var(--line);position:sticky;bottom:0;z-index:5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.chip.on{color:#08101f;background:linear-gradient(135deg,var(--acc2),#35c9a3);border-color:transparent;font-weight:700}
+.inputrow{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:7px 7px 7px 12px}
+#input{flex:1;background:none;border:0;outline:none;resize:none;max-height:132px;padding:7px 0;line-height:1.6;font-size:15px}
+#input::placeholder{color:var(--dim)}
+.sendbtn{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:18px;font-weight:700;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#08101f;flex:0 0 auto;transition:.15s}
+.sendbtn:disabled{opacity:.4}
+.sendbtn.stop{background:linear-gradient(135deg,#ff7b7b,#e05a5a);color:#1a0808}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--dim);padding:6px 4px 0}
+.foot a{color:var(--dim);text-decoration:underline dotted}
+
+/* ---------- sheets ---------- */
+.scrim{position:fixed;inset:0;background:#000a;backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;max-width:820px;margin:0 auto;background:var(--bg2);
+  border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:var(--sh);
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);z-index:21;
+  max-height:90dvh;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sh{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid #1a2438}
+.sh h3{margin:0;font-size:15px;flex:1}
+.sh .x{width:30px;height:30px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--muted)}
+.sc{overflow-y:auto;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+
+/* assistant card */
+.acard{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.acard .av{width:30px;height:30px;border-radius:10px;font-size:13px}
+.acard .info{flex:1;min-width:0}
+.acard .info b{display:block;font-size:13.5px}
+.acard .info span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinybtn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.tinybtn:active{transform:scale(.94)}
+
+/* form */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--muted)}
+.inp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;font-size:14px;width:100%}
+.inp:focus{border-color:#3a5590}
+textarea.inp{resize:vertical;min-height:62px;line-height:1.6}
+.row2{display:flex;gap:8px;align-items:center}
+.row2>*{flex:1;min-width:0}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:24px;height:24px;border-radius:8px;border:2px solid transparent}
+.sw.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--dim);line-height:1.7}
+.hr{height:1px;background:var(--line);margin:6px 0}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;gap:9px;align-items:center}
+.pcard .info{flex:1;min-width:0}
+.pcard b{font-size:12.5px}
+.pcard span{display:block;font-size:11px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--err);flex:0 0 auto}
+.dot.ok{background:var(--acc2)}
+
+/* chats list */
+.citem{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.citem.on{border-color:#3a5590;background:#18233a}
+.citem .info{flex:1;min-width:0}
+.citem b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.citem span{font-size:10.5px;color:var(--dim)}
+
+#toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));inset-inline:0;margin:0 auto;width:max-content;max-width:88%;
+  background:#1d2740;border:1px solid #2f4570;color:#e9eefb;font-size:12.5px;padding:9px 16px;border-radius:12px;
+  opacity:0;transform:translateY(10px);transition:.22s;z-index:40;pointer-events:none;box-shadow:var(--sh)}
+#toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">م</div>
+    <div class="brand">
+      <b>مجلس</b>
+      <i id="subtitle">مساعدين في محادثة واحدة</i>
+    </div>
+    <span class="badge hidden" id="noKeyBadge">مفيش مفتاح</span>
+    <button class="hbtn" id="btnChats" title="المحادثات" aria-label="المحادثات">☰</button>
+    <button class="hbtn" id="btnTeam" title="المساعدين" aria-label="المساعدين">◍</button>
+    <button class="hbtn" id="btnNew" title="محادثة جديدة" aria-label="محادثة جديدة">＋</button>
+    <button class="hbtn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات">⚙</button>
+  </header>
+
+  <div class="modes">
+    <div class="seg" id="segMode">
+      <button data-mode="group" class="on">جروب</button>
+      <button data-mode="conductor">قائد</button>
+    </div>
+    <div class="modehint" id="modeHint">كل المساعدين يردوا واحد ورا التاني</div>
+  </div>
+
+  <main id="thread"></main>
+
+  <div class="composer">
+    <div class="chips" id="chips"></div>
+    <div class="inputrow">
+      <textarea id="input" rows="1" placeholder="اكتب رسالتك… (اكتب @اسم عشان تكلّم مساعد واحد)"></textarea>
+      <button class="sendbtn" id="btnSend" aria-label="إرسال">↑</button>
+      <button class="sendbtn stop hidden" id="btnStop" aria-label="إيقاف">■</button>
+    </div>
+    <div class="foot">
+      <span id="footLeft">جاهز</span>
+      <span id="footRight">v2.0.0</span>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="sheetTeam" aria-label="المساعدين">
+  <div class="sh"><h3>المساعدين</h3><button class="x" data-close>✕</button></div>
+  <div class="sc">
+    <div id="teamList"></div>
+    <button class="btn primary" id="btnAddAsst">＋ مساعد جديد</button>
+
+    <div id="editor" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+      <div class="hr"></div>
+      <div class="field"><label>الاسم</label><input class="inp" id="edName" placeholder="مثال: جيميني، مراجع، كاتب"></div>
+      <div class="field"><label>المزوّد</label><select class="inp" id="edProvider"></select></div>
+      <div class="field" id="edBaseWrap" style="display:none"><label>عنوان الـ API (https)</label><input class="inp" id="edBase" placeholder="https://example.com/v1" dir="ltr"></div>
+      <div class="field"><label>المفتاح</label><input class="inp" id="edKey" type="password" dir="ltr" autocomplete="off" placeholder="مفتاح المزوّد — بيتخزن على جهازك بس"></div>
+      <div class="field">
+        <label>الموديل</label>
+        <div class="row2"><input class="inp" id="edModel" dir="ltr" placeholder="اكتب الموديل أو جيبه من المزوّد"><button class="btn small" id="btnModels">جيب الموديلات</button></div>
+        <div class="note" id="edModelNote"></div>
+        <select class="inp hidden" id="edModelPick"></select>
+      </div>
+      <div class="field"><label>دور المساعد (اختياري)</label><textarea class="inp" id="edRole" placeholder="مثال: راجع النصوص لغويًا، رد باختصار وبالعامية"></textarea></div>
+      <div class="field"><label>اللون</label><div class="swatches" id="edColors"></div></div>
+      <div class="row2">
+        <button class="btn primary" id="btnSaveAsst">حفظ</button>
+        <button class="btn ghost" id="btnCancelAsst">إلغاء</button>
+      </div>
+      <div class="note" id="edKeyLink"></div>
+    </div>
+
+    <div class="hr"></div>
+    <div class="field">
+      <label>تعليمات المجلس (بتوصل لكل المساعدين)</label>
+      <textarea class="inp" id="groupNote" placeholder="مثال: انتوا في مجلس واحد، كل واحد يكمّل على كلام التاني بدل ما يعيده، وردودكم قصيرة."></textarea>
+    </div>
+
+    <div class="hr"></div>
+    <div class="row2" style="align-items:center">
+      <label class="note" style="flex:1">قايمة المزوّدين <span id="regStatus"></span></label>
+      <button class="btn small" id="btnRegReload">تحديث</button>
+    </div>
+    <div id="provList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</section>
+
+<section class="sheet" id="sheetChats" aria-label="المحادثات">
+  <div class="sh"><h3>المحادثات</h3><button class="x" data-close>✕</button></div>
+  <div class="sc">
+    <button class="btn primary" id="btnNew2">＋ محادثة جديدة</button>
+    <div id="chatList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</section>
+
+<section class="sheet" id="sheetSettings" aria-label="الإعدادات">
+  <div class="sh"><h3>الإعدادات</h3><button class="x" data-close>✕</button></div>
+  <div class="sc">
+    <div class="pcard"><div class="info"><b>الإصدار</b><span id="setVersion">2.0.0</span></div></div>
+    <div class="pcard"><div class="info"><b>التحديث الموقّع</b><span id="setManifest">بيفحص…</span></div><button class="btn small" id="btnManifest">افحص</button></div>
+    <div class="pcard"><div class="info"><b>قايمة المزوّدين</b><span id="setReg">—</span></div></div>
+    <div class="hr"></div>
+    <button class="btn" id="btnExport">نسخة احتياطية (JSON — فيها المفاتيح)</button>
+    <button class="btn" id="btnExportChat">تصدير المحادثة الحالية (Markdown)</button>
+    <button class="btn" id="btnImport">استرجاع من نسخة احتياطية</button>
+    <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+    <div class="hr"></div>
+    <button class="btn danger" id="btnWipe">مسح كل البيانات من الجهاز</button>
+    <div class="note">
+      المفاتيح بتتخزن في ذاكرة المتصفح على جهازك بس، ومش بتتبعت لأي مكان غير مزوّد الموديل نفسه.
+      لو مسحت بيانات المتصفح هتحتاج تدخل المفاتيح تاني — خد نسخة احتياطية.
+    </div>
+    <div class="note" id="setDebug"></div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+var MJ = window.MJ = {};
+MJ.VERSION = '2.0.0';
+MJ.PUBKEY = 'KH95B+UCK8/Xo4lgu5XULQyIlAyi5nRbM5b9AyVbjTo=';
+var BUILTIN = [{"id": "gemini", "label": "Google Gemini", "adapter": "gemini", "auth": "query", "tier": "free", "baseUrl": "https://generativelanguage.googleapis.com/v1beta", "modelsPath": "/models", "keyUrl": "https://aistudio.google.com/apikey", "keyNote": "المفتاح من Google AI Studio (مجاني).", "freeNote": "طبقة مجانية بحدود استخدام يومية.", "defaultModel": "gemini-3.5-flash-lite", "suggest": ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview"]}, {"id": "anthropic", "label": "Anthropic (Claude)", "adapter": "anthropic", "auth": "x-api-key", "tier": "paid", "baseUrl": "https://api.anthropic.com", "chatPath": "/v1/messages", "modelsPath": "/v1/models", "extraHeaders": {"anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"}, "keyUrl": "https://console.anthropic.com/settings/keys", "keyNote": "مفتاح Anthropic من الكونسول — مدفوع.", "freeNote": "مدفوع — مفيش طبقة مجانية للـ API.", "defaultModel": "", "suggest": []}, {"id": "groq", "label": "Groq", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.groq.com/openai/v1", "keyUrl": "https://console.groq.com/keys", "keyNote": "المفتاح من Groq Console (مجاني).", "freeNote": "طبقة مجانية بسرعة عالية.", "defaultModel": "openai/gpt-oss-120b", "suggest": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]}, {"id": "openrouter", "label": "OpenRouter", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://openrouter.ai/api/v1", "extraHeaders": {"X-Title": "Maestro"}, "freePattern": ":free$", "keyUrl": "https://openrouter.ai/keys", "keyNote": "المفتاح من OpenRouter (مجاني، وفيه موديلات :free).", "freeNote": "الموديلات اللي آخرها :free مجانية.", "defaultModel": "z-ai/glm-5.3:free", "suggest": ["z-ai/glm-5.3:free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-lightning:free", "prime-intellect/intellect-4:free"]}, {"id": "mistral", "label": "Mistral", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.mistral.ai/v1", "keyUrl": "https://console.mistral.ai/api-keys", "keyNote": "المفتاح من Mistral Console.", "freeNote": "فيه خطة مجانية بحدود استخدام.", "defaultModel": "mistral-medium-latest", "suggest": ["mistral-medium-latest", "mistral-large-latest", "mistral-small-latest", "ministral-8b-latest"]}, {"id": "deepseek", "label": "DeepSeek", "adapter": "openai", "auth": "bearer", "tier": "paid", "baseUrl": "https://api.deepseek.com/v1", "keyUrl": "https://platform.deepseek.com/api_keys", "keyNote": "المفتاح من منصة DeepSeek.", "freeNote": "مدفوع بالاستخدام — لازم يكون فيه رصيد في الحساب.", "defaultModel": "deepseek-flash", "suggest": ["deepseek-flash", "deepseek-v4-pro"]}, {"id": "cerebras", "label": "Cerebras", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.cerebras.ai/v1", "keyUrl": "https://cloud.cerebras.ai/", "keyNote": "المفتاح من Cerebras Cloud — فيه طبقة تجريبية مجانية (Free Trial).", "freeNote": "طبقة تجريبية مجانية بحدود استخدام.", "defaultModel": "gpt-oss-120b", "suggest": ["gpt-oss-120b", "qwen-3.8-27b", "inkling-2-small"]}, {"id": "together", "label": "Together AI", "adapter": "openai", "auth": "bearer", "tier": "paid", "baseUrl": "https://api.together.ai/v1", "keyUrl": "https://api.together.ai/settings/api-keys", "keyNote": "المفتاح من Together AI Console — مدفوع: أقل شحنة 5 دولار.", "freeNote": "مدفوع بالاستخدام (أقل شحنة 5 دولار).", "defaultModel": "Qwen/Qwen3.5-9B", "suggest": ["Qwen/Qwen3.5-9B", "deepseek-ai/DeepSeek-V4.1-Flash", "Prism-ML/Ternary-Bonsai-27B"]}, {"id": "huggingface", "label": "Hugging Face", "adapter": "openai", "auth": "bearer", "tier": "paid", "baseUrl": "https://router.huggingface.co/v1", "keyUrl": "https://huggingface.co/settings/tokens", "keyNote": "توكن Hugging Face (fine-grained بصلاحية Inference Providers) — مدفوع: لازم تشتري كريديت.", "freeNote": "مدفوع — الحساب المجاني مبقاش له رصيد شهري؛ لازم تشتري كريديت.", "defaultModel": "meta-models/Muse-Glimmer-1.5-30B", "suggest": ["meta-models/Muse-Glimmer-1.5-30B", "deepseek-ai/DeepSeek-V4.1-Flash-1017"]}, {"id": "openai", "label": "OpenAI", "adapter": "openai", "auth": "bearer", "tier": "paid", "baseUrl": "https://api.openai.com/v1", "keyUrl": "https://platform.openai.com/api-keys", "keyNote": "مفتاح OpenAI من المنصة — مدفوع.", "freeNote": "مدفوع — مفيش طبقة مجانية للـ API، المفتاح بيتحاسب بالاستخدام.", "defaultModel": "", "suggest": []}, {"id": "xai", "label": "xAI (Grok)", "adapter": "openai", "auth": "bearer", "tier": "paid", "baseUrl": "https://api.grok.com/v1", "keyUrl": "https://console.x.ai", "keyNote": "مفتاح xAI من الكونسول — مدفوع.", "freeNote": "مدفوع — لازم رصيد في حساب xAI.", "defaultModel": "grok-4.7", "suggest": ["grok-4.7", "grok-4"]}, {"id": "qwen", "label": "Qwen (Alibaba)", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "keyUrl": "https://modelstudio.console.alibabacloud.com/", "keyNote": "مفتاح DashScope من Alibaba Model Studio (منطقة سنغافورة).", "freeNote": "حصة مجانية للحساب الجديد في سنغافورة، وبعد ما تخلص بيبقى مدفوع.", "defaultModel": "qwen4-max", "suggest": ["qwen4-max", "qwen3.8-max"]}, {"id": "cohere", "label": "Cohere", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.cohere.ai/compatibility/v1", "keyUrl": "https://dashboard.cohere.com/api-keys", "keyNote": "مفتاح Cohere التجريبي مجاني؛ الإنتاجي مدفوع.", "freeNote": "المفتاح التجريبي مجاني بحدود استخدام (~1000 نداء/شهر)، وبعده مفتاح إنتاجي مدفوع.", "defaultModel": "", "suggest": []}, {"id": "ovh", "label": "OVH AI Endpoints", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "keyUrl": "https://endpoints.ai.cloud.ovh.net/", "keyNote": "توكن من OVH AI Endpoints (kepler) — فيه موديلات مجانية.", "freeNote": "فيه موديلات بسعر Free في كتالوج OVH AI Endpoints.", "defaultModel": "", "suggest": []}, {"id": "github", "label": "GitHub Models", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://models.github.ai/inference", "chatPath": "/chat/completions", "modelsPath": "/models", "keyUrl": "https://github.com/settings/tokens", "keyNote": "توكن GitHub (Personal access token) بصلاحية قراءة الموديلات. بيتعمل من الإعدادات → Developer settings.", "freeNote": "موديلات كتير مجانية بحدود استخدام يومية مع توكن GitHub.", "defaultModel": "", "suggest": []}, {"id": "nvidia", "label": "NVIDIA NIM", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://integrate.api.nvidia.com/v1", "keyUrl": "https://build.nvidia.com/", "keyNote": "مفتاح من build.nvidia.com بعد تسجيل الدخول.", "freeNote": "رصيد مجاني عند التسجيل، وبعده مدفوع.", "defaultModel": "", "suggest": []}, {"id": "sambanova", "label": "SambaNova", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.sambanova.ai/v1", "keyUrl": "https://cloud.sambanova.ai/apis", "keyNote": "مفتاح من SambaNova Cloud.", "freeNote": "طبقة مجانية بحدود استخدام.", "defaultModel": "", "suggest": []}, {"id": "hyperbolic", "label": "Hyperbolic", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.hyperbolic.xyz/v1", "keyUrl": "https://app.hyperbolic.xyz/settings", "keyNote": "مفتاح من إعدادات حساب Hyperbolic.", "freeNote": "رصيد تجريبي مجاني عند التسجيل.", "defaultModel": "", "suggest": []}, {"id": "custom", "label": "مخصص — أي API متوافق OpenAI", "adapter": "openai", "auth": "bearer", "tier": "free", "baseUrl": "https://api.openai.com/v1", "needsBase": true, "keyUrl": "", "keyNote": "اكتب عنوان الـ API الكامل (https) واسم الموديل بنفسك — ينفع لأي خدمة متوافقة مع OpenAI.", "freeNote": "حسب المزوّد اللي بتوصله.", "defaultModel": "", "suggest": []}, {"id": "demo", "label": "تجربة (بدون مفتاح)", "adapter": "demo", "auth": "bearer", "tier": "free", "baseUrl": "https://demo.local", "keyUrl": "", "keyNote": "مفيش مفتاح — ده وضع تجربة بيرد ردود ثابتة عشان تشوف شكل المجلس.", "freeNote": "ردود تجريبية بس، مش موديل حقيقي.", "defaultModel": "demo-1", "suggest": ["demo-1", "demo-2"]}];
+var LS = 'majlis2.v1';
+var LSR = 'majlis2.v1.registry';
+var TIMEOUT = 120000;
+var ADAPTERS = ['openai', 'anthropic', 'gemini', 'demo'];
+
+/* ---------------- صغيرات ---------------- */
+MJ.uid = function (p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+MJ.esc = function (s) { return String(s == null ? '' : s); };
+function toast(m) { if (MJ.toast) MJ.toast(m); }
+MJ.toast = null;
+
+function canon(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  var k = Object.keys(v).sort();
+  return '{' + k.map(function (x) { return JSON.stringify(x) + ':' + canon(v[x]); }).join(',') + '}';
+}
+function b64ToBytes(b) {
+  var s = atob(String(b || '').trim()), u = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return u;
+}
+async function verifySig(payload, sig) {
+  if (!(window.crypto && crypto.subtle && crypto.subtle.importKey)) return null;
+  try {
+    if (!MJ.PUBKEY || MJ.PUBKEY.indexOf('__') === 0) return false;
+    var key = await crypto.subtle.importKey('raw', b64ToBytes(MJ.PUBKEY), { name: 'Ed25519' }, false, ['verify']);
+    return await crypto.subtle.verify('Ed25519', key, b64ToBytes(sig), new TextEncoder().encode(canon(payload)));
+  } catch (e) { return false; }
+}
+MJ.canon = canon;
+MJ.verifySig = verifySig;
+
+/* ---------------- الحالة ---------------- */
+var DEF = { v: 2, assistants: [], mode: 'group', leaderId: null, reviewerId: null, threads: [], currentId: null, note: '' };
+MJ.S = (function () {
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { s = null; }
+  s = Object.assign({}, DEF, s || {});
+  if (!Array.isArray(s.assistants)) s.assistants = [];
+  if (!Array.isArray(s.threads)) s.threads = [];
+  s.assistants = s.assistants.filter(function (a) { return a && a.id && a.providerId; });
+  if (!s.currentId || !s.threads.some(function (t) { return t.id === s.currentId; })) s.currentId = (s.threads[0] || {}).id || null;
+  return s;
+})();
+MJ.save = function () {
+  try { localStorage.setItem(LS, JSON.stringify(MJ.S)); }
+  catch (e) { toast('مش قادر أحفظ — ذاكرة المتصفح مليانة'); }
+};
+
+MJ.thread = function () {
+  var S = MJ.S;
+  return S.threads.filter(function (t) { return t.id === S.currentId; })[0] || null;
+};
+MJ.newThread = function () {
+  var t = { id: MJ.uid('t'), title: 'محادثة جديدة', createdAt: Date.now(), updatedAt: Date.now(), items: [] };
+  MJ.S.threads.unshift(t); MJ.S.currentId = t.id; MJ.save(); return t;
+};
+MJ.ensureThread = function () { return MJ.thread() || MJ.newThread(); };
+
+/* ---------------- المزوّدين ---------------- */
+MJ.PROV = {}; MJ.ORDER = [];
+function normProv(cfg) {
+  if (!cfg || typeof cfg !== 'object') return null;
+  var id = String(cfg.id || '').trim();
+  if (!/^[a-z0-9_-]{2,32}$/i.test(id)) return null;
+  var adapter = ADAPTERS.indexOf(cfg.adapter) > -1 ? cfg.adapter : 'openai';
+  var baseUrl = String(cfg.baseUrl || '');
+  if (adapter !== 'demo' && !/^https:\/\/[^\s]+$/i.test(baseUrl)) return null;
+  return {
+    id: id,
+    label: String(cfg.label || id),
+    adapter: adapter,
+    auth: cfg.auth || (adapter === 'gemini' ? 'query' : (adapter === 'anthropic' ? 'x-api-key' : 'bearer')),
+    tier: cfg.tier === 'paid' ? 'paid' : 'free',
+    baseUrl: baseUrl.replace(/\/+$/, ''),
+    chatPath: cfg.chatPath || '/chat/completions',
+    modelsPath: cfg.modelsPath || '/models',
+    extraHeaders: (cfg.extraHeaders && typeof cfg.extraHeaders === 'object') ? cfg.extraHeaders : {},
+    freePattern: cfg.freePattern || '',
+    maxTokens: cfg.maxTokens || 2048,
+    keyUrl: cfg.keyUrl || '', keyNote: cfg.keyNote || '', freeNote: cfg.freeNote || '',
+    defaultModel: cfg.defaultModel || '', suggest: Array.isArray(cfg.suggest) ? cfg.suggest.slice() : [],
+    needsBase: !!cfg.needsBase
+  };
+}
+MJ.buildProviders = function () {
+  var map = {}, order = [];
+  function add(cfg) {
+    var p = normProv(cfg); if (!p) return;
+    if (!map[p.id]) order.push(p.id);
+    map[p.id] = Object.assign({}, map[p.id] || {}, p);
+  }
+  BUILTIN.forEach(add);
+  var reg = MJ.registry;
+  if (reg && reg.payload && Array.isArray(reg.payload.providers)) reg.payload.providers.forEach(add);
+  MJ.PROV = map; MJ.ORDER = order;
+};
+MJ.provOf = function (id) { return MJ.PROV[id] || null; };
+MJ.provFor = function (asst) {
+  var p = MJ.PROV[asst.providerId];
+  if (!p) return null;
+  if (asst.baseUrl) p = Object.assign({}, p, { baseUrl: String(asst.baseUrl).replace(/\/+$/, '') });
+  return p;
+};
+
+/* ---------------- السجل الموقّع ---------------- */
+MJ.registry = null;
+try { MJ.registry = JSON.parse(localStorage.getItem(LSR) || 'null'); } catch (e) { MJ.registry = null; }
+MJ.loadRegistry = async function (url) {
+  var r = await fetch(url || 'providers.v2.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error('السجل مش موجود (' + r.status + ')');
+  var j = await r.json();
+  if (!j || !j.payload || !j.sig) throw new Error('ملف السجل مش بالتنسيق المتوقع');
+  var ok = await verifySig(j.payload, j.sig);
+  MJ.registry = { payload: j.payload, verified: ok, ts: Date.now() };
+  try { localStorage.setItem(LSR, JSON.stringify(MJ.registry)); } catch (e) {}
+  MJ.buildProviders();
+  return MJ.registry;
+};
+MJ.checkManifest = async function (url) {
+  var r = await fetch(url || 'manifest.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error('المانيفست مش موجود (' + r.status + ')');
+  var j = await r.json();
+  var payload = j.payload || null;
+  if (!payload) throw new Error('مانيفست مش بالتنسيق المتوقع');
+  var ok = await verifySig(payload, j.sig);
+  return { payload: payload, verified: ok };
+};
+
+/* ---------------- المزوّدين: نداءات ---------------- */
+function authHeaders(prov, key) {
+  var h = { 'Content-Type': 'application/json' };
+  Object.assign(h, prov.extraHeaders || {});
+  if (prov.auth === 'x-api-key') h['x-api-key'] = key;
+  else if (prov.auth !== 'query') h['Authorization'] = 'Bearer ' + key;
+  return h;
+}
+async function readJson(r) {
+  var t = await r.text();
+  try { return t ? JSON.parse(t) : {}; } catch (e) { return { __raw: t }; }
+}
+function detailOf(j) {
+  if (!j) return '';
+  if (typeof j.__raw === 'string') return j.__raw.slice(0, 300);
+  if (j.error) {
+    if (typeof j.error === 'string') return j.error;
+    if (j.error.message) return String(j.error.message);
+  }
+  if (j.message) return String(j.message);
+  return '';
+}
+function friendly(status, detail) {
+  var d = (detail || '').trim();
+  var head;
+  if (status === 401 || status === 403) head = 'المفتاح مرفوض (' + status + ') — اتأكد إنه صح وإنه للمزوّد ده.';
+  else if (status === 429) head = 'الحد المجاني خلص أو في طلبات كتير (' + status + '). استنى شوية أو جرّب مزوّد تاني.';
+  else if (status === 404) head = 'الموديل أو العنوان مش موجود عند المزوّد (404).';
+  else if (status === 400 || status === 422) head = 'المزوّد رفض الطلب (' + status + ').';
+  else if (status >= 500) head = 'المزوّد عنده مشكلة دلوقتي (' + status + ').';
+  else head = 'خطأ من المزوّد (' + status + ').';
+  return d ? head + '\n' + d : head;
+}
+MJ.listModels = async function (prov, key) {
+  if (prov.adapter === 'demo') return [{ id: 'demo-1', free: true }, { id: 'demo-2', free: true }];
+  var url, opt;
+  if (prov.adapter === 'gemini') {
+    url = prov.baseUrl + '/models?key=' + encodeURIComponent(key) + '&pageSize=200';
+    opt = { headers: authHeaders(prov, key) };
+  } else if (prov.adapter === 'anthropic') {
+    url = prov.baseUrl + '/v1/models?limit=1000';
+    opt = { headers: authHeaders(prov, key) };
+  } else {
+    url = prov.baseUrl + prov.modelsPath;
+    opt = { headers: authHeaders(prov, key) };
+  }
+  var r = await fetch(url, opt);
+  var j = await readJson(r);
+  if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
+  var arr = [];
+  if (prov.adapter === 'gemini') {
+    arr = (j.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') > -1; })
+      .map(function (m) { return { id: String(m.name || '').replace(/^models\//, '') }; });
+  } else {
+    var raw = j.data || j.models || [];
+    arr = raw.map(function (m) { return { id: String(m.id || m.name || m.model || '') }; });
+  }
+  arr = arr.filter(function (m) { return m.id; });
+  if (prov.freePattern) {
+    var re = new RegExp(prov.freePattern);
+    arr.forEach(function (m) { m.free = re.test(m.id); });
+  }
+  arr.sort(function (a, b) { return (b.free ? 1 : 0) - (a.free ? 1 : 0) || a.id.localeCompare(b.id); });
+  return arr;
+};
+
+function demoReply(asst, text) {
+  var n = (asst.name || 'مساعد');
+  var head = 'أنا ' + n + ' (وضع التجربة — مفيش مفتاح متربوط).';
+  var tail = '\n\nده رد تجريبي بس عشان تشوف شكل المجلس. ضيف مفتاح من ⚙/المساعدين عشان الردود تبقى حقيقية.';
+  var t = String(text || '').trim().slice(0, 220);
+  var body = 'وصلتني رسالتك: «' + t + '».';
+  if (/اختصار|لخص|تلخيص/.test(text)) body = 'أقدر ألخص لك اللي جاي في ٣ نقط:\n١) الفكرة الأساسية.\n٢) أهم تفصيلة.\n٣) الخطوة اللي بعدها.';
+  else if (/ترجم/.test(text)) body = 'Here is a short translation draft — replace me with a real model once a key is added.';
+  else if (/راجع|مراجعة/.test(text)) body = 'راجعت النص: مفيش أخطاء واضحة في وضع التجربة، بس محتاج موديل حقيقي يراجع فعليًا.';
+  return head + '\n' + body + tail;
+}
+
+MJ.chat = async function (prov, o) {
+  var key = o.key || '';
+  var model = o.model || prov.defaultModel || '';
+  var signal = o.signal;
+  var messages = o.messages || [];
+  if (prov.adapter === 'demo') {
+    await new Promise(function (res, rej) {
+      var t = setTimeout(res, 700 + Math.random() * 700);
+      if (signal) signal.addEventListener('abort', function () { clearTimeout(t); var e = new Error('aborted'); e.name = 'AbortError'; rej(e); });
+    });
+    return demoReply(o.asst || {}, messages.length ? messages[messages.length - 1].content : '');
+  }
+  if (!model) throw new Error('مفيش موديل متحدد للمساعد ده — اختار موديل من الإعدادات.');
+  if (!key) throw new Error('مفيش مفتاح للمزوّد ده — ضيفه من المساعدين.');
+
+  var url, body, headers = authHeaders(prov, key);
+  if (prov.adapter === 'gemini') {
+    url = prov.baseUrl + '/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+    var contents = [];
+    messages.forEach(function (m) {
+      var role = m.role === 'assistant' ? 'model' : 'user';
+      var last = contents[contents.length - 1];
+      if (last && last.role === role) last.parts[0].text += '\n\n' + m.content;
+      else contents.push({ role: role, parts: [{ text: m.content }] });
+    });
+    if (!contents.length) throw new Error('مفيش رسالة تتبعت.');
+    if (contents[0].role === 'model') contents.unshift({ role: 'user', parts: [{ text: '(بداية المحادثة)' }] });
+    body = { contents: contents, generationConfig: { maxOutputTokens: prov.maxTokens } };
+    if (o.system) body.systemInstruction = { parts: [{ text: o.system }] };
+  } else if (prov.adapter === 'anthropic') {
+    url = prov.baseUrl + (prov.chatPath || '/v1/messages');
+    var msgs = [];
+    messages.forEach(function (m) {
+      if (m.role === 'system') return;
+      var role = m.role === 'assistant' ? 'assistant' : 'user';
+      var last = msgs[msgs.length - 1];
+      if (last && last.role === role) last.content += '\n\n' + m.content;
+      else msgs.push({ role: role, content: m.content });
+    });
+    if (msgs.length && msgs[0].role === 'assistant') msgs.unshift({ role: 'user', content: '(بداية المحادثة)' });
+    body = { model: model, max_tokens: prov.maxTokens, messages: msgs };
+    if (o.system) body.system = o.system;
+  } else {
+    url = prov.baseUrl + (prov.chatPath || '/chat/completions');
+    var list = [];
+    if (o.system) list.push({ role: 'system', content: o.system });
+    messages.forEach(function (m) { list.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }); });
+    body = { model: model, messages: list, temperature: 0.7, max_tokens: prov.maxTokens };
+  }
+
+  var ctl = new AbortController();
+  var timedOut = false;
+  var timer = setTimeout(function () { timedOut = true; try { ctl.abort(); } catch (e) {} }, o.timeout || TIMEOUT);
+  if (signal) signal.addEventListener('abort', function () { try { ctl.abort(); } catch (e) {} });
+  var r;
+  try {
+    r = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctl.signal });
+  } catch (e) {
+    clearTimeout(timer);
+    if (timedOut) throw new Error('المزوّد مش بيرد — استنيت ' + Math.round((o.timeout || TIMEOUT) / 1000) + ' ثانية وقفلت الطلب.');
+    if (e && e.name === 'AbortError') { var ae = new Error('اتوقف الطلب.'); ae.name = 'AbortError'; throw ae; }
+    throw new Error('مش قادر أوصل للمزوّد من المتصفح (' + ((e && e.message) || 'شبكة') + '). ممكن المزوّد مش بيسمح بالنداء من صفحة ويب.');
+  }
+  clearTimeout(timer);
+  var j = await readJson(r);
+  if (!r.ok) throw new Error(friendly(r.status, detailOf(j)));
+
+  var text = '';
+  if (prov.adapter === 'gemini') {
+    var cand = (j.candidates || [])[0];
+    if (!cand) {
+      var br = j.promptFeedback && j.promptFeedback.blockReason;
+      throw new Error(br ? ('الطلب اتحجب: ' + br) : 'المزوّد رجّع رد فاضي.');
+    }
+    text = ((cand.content && cand.content.parts) || []).filter(function (p) { return !p.thought; })
+      .map(function (p) { return p.text || ''; }).join('').trim();
+    if (!text && cand.finishReason && cand.finishReason !== 'STOP') throw new Error('الموديل وقف قبل ما يكتب (' + cand.finishReason + ').');
+  } else if (prov.adapter === 'anthropic') {
+    text = (j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('').trim();
+  } else {
+    var c = (j.choices || [])[0];
+    text = String((c && c.message && c.message.content) || (c && c.text) || '').trim();
+    if (!text && c && c.finish_reason && c.finish_reason !== 'stop') throw new Error('الموديل وقف قبل ما يكتب (' + c.finish_reason + ').');
+  }
+  if (!text) throw new Error('المزوّد رجّع رد فاضي.');
+  return text;
+};
+
+/* ---------------- المساعدين ---------------- */
+MJ.COLORS = ['#6d8cff', '#3ddbb0', '#f5c451', '#ff8fb1', '#b58bff', '#66d9ef', '#ffa06b', '#a3e635'];
+MJ.readyAsst = function () {
+  return MJ.S.assistants.filter(function (a) {
+    if (a.enabled === false) return false;
+    if (a.providerId === 'demo') return true;
+    return !!(a.key && String(a.key).trim());
+  });
+};
+MJ.hasAnyKey = function () {
+  return MJ.S.assistants.some(function (a) { return a.providerId !== 'demo' && a.key; });
+};
+MJ.asstById = function (id) { return MJ.S.assistants.filter(function (a) { return a.id === id; })[0] || null; };
+
+/* ---------------- بناء الرسايل ---------------- */
+MJ.SYSTEM_BASE = 'انت مساعد داخل تطبيق «مجلس» بيستخدمه محمود. اكتب بالعامية المصرية وبساطة، من غير مقدمات ولا حشو. لو الطلب محتاج قايمة استخدم نقط قصيرة.';
+MJ.buildMessages = function (asst, items) {
+  var out = [];
+  items.forEach(function (it) {
+    if (it.role === 'user') {
+      out.push({ role: 'user', content: (it.action ? '[' + it.action.instruction + ']\n' : '') + it.text });
+    } else if (it.text) {
+      if (it.assistantId === asst.id) out.push({ role: 'assistant', content: it.text });
+      else out.push({ role: 'user', content: '«' + (it.name || 'مساعد') + '»: ' + it.text });
+    }
+  });
+  return out;
+};
+MJ.systemFor = function (asst, group) {
+  var s = MJ.SYSTEM_BASE;
+  if (asst.role) s += '\n\nدورك: ' + asst.role;
+  if (MJ.S.note && MJ.S.note.trim()) s += '\n\nتعليمات المجلس: ' + MJ.S.note.trim();
+  if (group) {
+    var others = MJ.S.assistants.filter(function (a) { return a.id !== asst.id; }).map(function (a) { return a.name; });
+    s += '\n\nانت في محادثة جماعية اسمها ' + (asst.name || 'مساعد') + ' وممكن يكون معاك مساعدين تانيين' +
+      (others.length ? ' (' + others.join('، ') + ')' : '') +
+      '. كلامهم هيظهرلك مسبوق باسمهم بين علامات تنصيص. كمّل على كلامهم بدل ما تعيده، وردك يبقى مركز ومش طويل.';
+  }
+  return s;
+};
+})();
+
+(function () {
+'use strict';
+var MJ = window.MJ, S = MJ.S;
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+
+var busy = false, abortCtl = null, action = null, editingId = null;
+var ACTIONS = [
+  { id: 'shorten', label: 'اختصار', instruction: 'اختصر الكلام اللي جاي في ٥ نقط قصيرة من غير مقدمات.' },
+  { id: 'summarize', label: 'تلخيص', instruction: 'لخص اللي جاي في فقرة قصيرة وبعدها ٣ نقط أساسية.' },
+  { id: 'translate', label: 'ترجمة', instruction: 'ترجم اللي جاي للإنجليزي ترجمة دقيقة وبسيطة، والنص الأصلي بعدها لو قصير.' },
+  { id: 'proof', label: 'مراجعة لغوية', instruction: 'راجع النص اللي جاي لغويًا: صحّح الأخطاء واكتب النسخة المصححة وبعدها التعديلات في نقاط.' }
+];
+
+var toastTimer;
+function toast(m) {
+  var t = $('#toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 3400);
+}
+MJ.toast = toast;
+
+/* ---------------- helpers ---------------- */
+function timeStr(ts) {
+  try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return ''; }
+}
+function scrollBottom() {
+  var m = $('#thread');
+  requestAnimationFrame(function () { m.scrollTop = m.scrollHeight; });
+}
+function openSheet(id) { $('#scrim').classList.add('on'); $(id).classList.add('on'); }
+function closeSheets() { $('#scrim').classList.remove('on'); $$('.sheet').forEach(function (s) { s.classList.remove('on'); }); }
+
+/* ---------------- thread ---------------- */
+function emptyState() {
+  var w = el('div', 'empty');
+  w.appendChild(el('div', 'big', 'م'));
+  if (!S.assistants.length) {
+    w.appendChild(el('h2', null, 'مجلس فاضي'));
+    w.appendChild(el('p', null, 'ضيف مساعد واحد بمفتاح، أو جرّب المجلس بوضع التجربة عشان تشوف شكله قبل ما تدخل أي مفتاح.'));
+    var row = el('div', 'row');
+    var b1 = el('button', 'btn primary', '＋ ضيف مساعد');
+    b1.onclick = function () { openTeam(null); };
+    var b2 = el('button', 'btn ghost', 'جرّب بمثال');
+    b2.onclick = demoStart;
+    row.appendChild(b1); row.appendChild(b2);
+    w.appendChild(row);
+  } else if (!MJ.hasAnyKey()) {
+    w.appendChild(el('h2', null, 'محتاج مفتاح واحد على الأقل'));
+    w.appendChild(el('p', null, 'المساعدين اللي ضفتهم لسه من غير مفاتيح، فمش هيقدروا يردوا. ضيف مفتاح من المساعدين — أو جرّب بوضع التجربة.'));
+    var row2 = el('div', 'row');
+    var c1 = el('button', 'btn primary', 'افتح المساعدين');
+    c1.onclick = function () { openTeam(null); };
+    var c2 = el('button', 'btn ghost', 'جرّب بمثال');
+    c2.onclick = demoStart;
+    row2.appendChild(c1); row2.appendChild(c2);
+    w.appendChild(row2);
+  } else {
+    w.appendChild(el('h2', null, 'اكتب أول رسالة'));
+    w.appendChild(el('p', null, 'في وضع «جروب» كل المساعدين الجاهزين هيردوا واحد ورا التاني وكل واحد يشوف اللي قبله. في وضع «قائد» واحد يرد وبعدين مراجع يصححه.'));
+  }
+  return w;
+}
+
+function msgNode(it) {
+  var d = el('div', 'msg ' + (it.role === 'user' ? 'me' : 'a') + (it.err ? ' err' : ''));
+  d.dataset.id = it.id;
+  var av = el('div', 'av');
+  av.style.setProperty('--c', it.role === 'user' ? '#3a4b6b' : (it.color || '#6d8cff'));
+  av.textContent = it.role === 'user' ? 'م' : String(it.name || 'م').trim().charAt(0);
+  var body = el('div', 'body');
+  var meta = el('div', 'meta');
+  meta.appendChild(el('b', null, it.role === 'user' ? 'أنا' : (it.name || 'مساعد')));
+  if (it.role === 'assistant' && it.model) meta.appendChild(el('span', 'mdl', it.model));
+  if (it.ms) meta.appendChild(el('span', null, (it.ms / 1000).toFixed(1) + 'ث'));
+  meta.appendChild(el('time', null, timeStr(it.ts)));
+  body.appendChild(meta);
+  if (it.action) body.appendChild(el('div', 'act-tag', it.action.label));
+  var txt = el('div', 'txt');
+  body.appendChild(txt);
+  var acts = el('div', 'acts');
+  body.appendChild(acts);
+  d.appendChild(av); d.appendChild(body);
+  renderItem(d, it);
+  return d;
+}
+
+function renderItem(node, it) {
+  var txt = $('.txt', node), acts = $('.acts', node);
+  node.classList.toggle('err', !!it.err);
+  if (it.pending) {
+    txt.innerHTML = '';
+    var dots = el('div', 'dots');
+    dots.appendChild(el('i')); dots.appendChild(el('i')); dots.appendChild(el('i'));
+    var lab = el('span', null, 'بيكتب…');
+    dots.appendChild(lab);
+    txt.appendChild(dots);
+    node.dataset.typing = '1';
+    node._t0 = node._t0 || Date.now();
+    clearInterval(node._tick);
+    node._tick = setInterval(function () {
+      if (!node.isConnected) { clearInterval(node._tick); return; }
+      var s = Math.round((Date.now() - node._t0) / 1000);
+      lab.textContent = 'بيكتب… ' + s + 'ث';
+    }, 1000);
+    acts.innerHTML = '';
+    return;
+  }
+  clearInterval(node._tick); delete node.dataset.typing;
+  txt.textContent = it.err ? ('✕ ' + it.err) : it.text;
+  txt.dir = 'auto';
+  acts.innerHTML = '';
+  if (!it.err && it.text) {
+    var cp = el('button', null, 'نسخ');
+    cp.onclick = function () { copy(it.text); };
+    acts.appendChild(cp);
+  }
+  if (it.err && it.role === 'assistant') {
+    var rt = el('button', null, 'إعادة المحاولة');
+    rt.onclick = function () { retry(it.id); };
+    acts.appendChild(rt);
+  }
+  if (it.role === 'assistant' && !it.err) {
+    var rq = el('button', null, 'اسأل تاني');
+    rq.onclick = function () { askAgain(it.id); };
+    acts.appendChild(rq);
+  }
+}
+
+function renderThread() {
+  var m = $('#thread'); m.innerHTML = '';
+  var t = MJ.thread();
+  if (!t || !t.items.length) { m.appendChild(emptyState()); return; }
+  t.items.forEach(function (it) { m.appendChild(msgNode(it)); });
+  scrollBottom();
+}
+
+function appendItem(it) {
+  var t = MJ.ensureThread();
+  if (!t.items.length) { var e = $('#thread .empty'); if (e) $('#thread').innerHTML = ''; }
+  t.items.push(it);
+  t.updatedAt = Date.now();
+  MJ.save();
+  var n = msgNode(it);
+  $('#thread').appendChild(n);
+  scrollBottom();
+  return n;
+}
+
+function copy(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast('اتنسخ'); }, function () { toast('مش قادر أنسخ'); });
+  } else {
+    var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('اتنسخ'); } catch (e) { toast('مش قادر أنسخ'); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------------- run ---------------- */
+function setBusy(on) {
+  busy = on;
+  $('#btnSend').classList.toggle('hidden', on);
+  $('#btnStop').classList.toggle('hidden', !on);
+  $('#footLeft').textContent = on ? 'بيشتغل…' : statusLine();
+  $('#input').disabled = on;
+}
+function statusLine() {
+  var r = MJ.readyAsst().length;
+  if (!S.assistants.length) return 'مفيش مساعدين — اضغط ◍';
+  if (!r) return 'مفيش مفتاح — المساعدين مش جاهزين';
+  return r + ' مساعد جاهز · ' + (S.mode === 'group' ? 'جروب' : 'قائد');
+}
+
+function pickTargets(text) {
+  var ready = MJ.readyAsst();
+  var mentioned = [];
+  ready.forEach(function (a) {
+    var n = String(a.name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (n && new RegExp('@' + n).test(text)) mentioned.push(a);
+  });
+  if (mentioned.length) return mentioned;
+  if (S.mode === 'conductor') {
+    var leader = MJ.asstById(S.leaderId) || ready[0];
+    return leader ? [leader] : [];
+  }
+  return ready;
+}
+
+async function send() {
+  if (busy) return;
+  var input = $('#input');
+  var text = input.value.trim();
+  if (!text) return;
+  var ready = MJ.readyAsst();
+  if (!ready.length) { openTeam(null); toast('ضيف مفتاح لمساعد الأول'); return; }
+  var t = MJ.ensureThread();
+  if (!t.items.length) { t.title = text.slice(0, 48); }
+  var it = { id: MJ.uid('m'), role: 'user', text: text, ts: Date.now(), action: action ? { id: action.id, label: action.label, instruction: action.instruction } : null };
+  appendItem(it);
+  input.value = ''; autosize(); setAction(null);
+  var targets = pickTargets(text);
+  await runRound(targets);
+}
+
+async function replyOne(asst, ctl, opts) {
+  var t = MJ.thread();
+  var item = { id: MJ.uid('a'), role: 'assistant', assistantId: asst.id, name: asst.name, color: asst.color, model: asst.model || '', text: '', ts: Date.now(), pending: true };
+  var node = appendItem(item);
+  var prov = MJ.provFor(asst);
+  if (!prov) { item.pending = false; item.err = 'المزوّد مش موجود في القايمة — جرّب «تحديث» في المساعدين.'; renderItem(node, item); return null; }
+  var msgs = MJ.buildMessages(asst, t.items.slice(0, -1));
+  if (opts && opts.draft) {
+    msgs.push({ role: 'user', content: 'دي مسودة الرد من «' + (opts.leaderName || 'مساعد') + '»:\n\n' + opts.draft + '\n\nراجعها وصححها، وطلّع النسخة النهائية بس من غير تعليق على المراجعة.' });
+  }
+  var started = Date.now();
+  try {
+    var out = await MJ.chat(prov, {
+      key: asst.key, model: asst.model || prov.defaultModel, system: MJ.systemFor(asst, !!(opts && opts.group)),
+      messages: msgs, signal: ctl.signal, asst: asst
+    });
+    item.pending = false; item.text = out; item.ms = Date.now() - started;
+    renderItem(node, item); MJ.save();
+    scrollBottom();
+    return out;
+  } catch (e) {
+    item.pending = false; item.ms = Date.now() - started;
+    item.err = (e && e.name === 'AbortError') ? 'اتوقف الطلب.' : ((e && e.message) || 'خطأ غير معروف');
+    renderItem(node, item); MJ.save();
+    scrollBottom();
+    if (e && e.name === 'AbortError') throw e;
+    return null;
+  }
+}
+
+async function runRound(targets) {
+  if (!targets.length) { toast('مفيش مساعد مستهدف'); return; }
+  busy = true; setBusy(true);
+  var ctl = new AbortController(); abortCtl = ctl;
+  try {
+    if (S.mode === 'conductor') {
+      var leader = MJ.asstById(S.leaderId) || targets[0];
+      var draft = await replyOne(leader, ctl, { group: false });
+      var rev = S.reviewerId ? MJ.asstById(S.reviewerId) : null;
+      if (rev && rev.id !== leader.id && draft) await replyOne(rev, ctl, { group: false, draft: draft, leaderName: leader.name });
+    } else {
+      for (var i = 0; i < targets.length; i++) {
+        if (ctl.signal.aborted) break;
+        await replyOne(targets[i], ctl, { group: true });
+      }
+    }
+  } catch (e) {
+    /* اتوقف */
+  } finally {
+    busy = false; abortCtl = null; setBusy(false); renderFoot();
+  }
+}
+
+function stop() {
+  if (abortCtl) { try { abortCtl.abort(); } catch (e) {} }
+  toast('اتوقف');
+}
+
+async function retry(itemId) {
+  if (busy) return;
+  var t = MJ.thread(); if (!t) return;
+  var idx = t.items.map(function (i) { return i.id; }).indexOf(itemId);
+  if (idx < 0) return;
+  var old = t.items[idx];
+  var asst = MJ.asstById(old.assistantId);
+  if (!asst) { toast('المساعد ده اتشال'); return; }
+  t.items.splice(idx, 1);
+  MJ.save(); renderThread();
+  busy = true; setBusy(true);
+  var ctl = new AbortController(); abortCtl = ctl;
+  try {
+    var sub = MJ.thread();
+    var item = { id: MJ.uid('a'), role: 'assistant', assistantId: asst.id, name: asst.name, color: asst.color, model: asst.model || '', text: '', ts: Date.now(), pending: true };
+    /* نحط العنصر مؤقتًا عشان الترتيب، وبعدين نبني الرسايل من اللي قبله */
+    sub.items.splice(idx, 0, item);
+    MJ.save(); renderThread();
+    var node = $('#thread .msg[data-id="' + item.id + '"]');
+    var msgs = MJ.buildMessages(asst, sub.items.slice(0, idx));
+    var prov = MJ.provFor(asst);
+    var started = Date.now();
+    try {
+      var out = await MJ.chat(prov, { key: asst.key, model: asst.model || prov.defaultModel, system: MJ.systemFor(asst, S.mode === 'group'), messages: msgs, signal: ctl.signal, asst: asst });
+      item.pending = false; item.text = out; item.ms = Date.now() - started;
+    } catch (e) {
+      item.pending = false; item.err = (e && e.message) || 'خطأ'; item.ms = Date.now() - started;
+    }
+    if (node) renderItem(node, item); else renderThread();
+    MJ.save(); scrollBottom();
+  } finally { busy = false; abortCtl = null; setBusy(false); }
+}
+
+function askAgain(itemId) {
+  var t = MJ.thread(); if (!t) return;
+  var idx = t.items.map(function (i) { return i.id; }).indexOf(itemId);
+  if (idx < 1) return;
+  var asst = MJ.asstById(t.items[idx].assistantId);
+  if (!asst) { toast('المساعد ده اتشال'); return; }
+  retry(itemId);
+}
+
+/* ---------------- demo ---------------- */
+function demoStart() {
+  if (!S.assistants.length) {
+    S.assistants.push({ id: MJ.uid('a'), name: 'جيميني', providerId: 'demo', model: 'demo-1', key: '', role: 'بتتكلم باختصار وبطريقة عملية', color: MJ.COLORS[0], enabled: true });
+    S.assistants.push({ id: MJ.uid('a'), name: 'مراجع', providerId: 'demo', model: 'demo-2', key: '', role: 'بتراجع الكلام وتشوف الناقص', color: MJ.COLORS[1], enabled: true });
+    MJ.save();
+  }
+  S.mode = 'group';
+  MJ.save();
+  renderAll();
+  var inp = $('#input');
+  inp.value = 'عايز ألخص محاضرة عن أصول الدين في ٥ نقط';
+  inp.focus(); autosize();
+  toast('ضفت مساعدين تجربة — اكتب واضغط إرسال');
+}
+
+/* ---------------- team ---------------- */
+function asstStatus(a) {
+  if (a.providerId === 'demo') return { t: 'تجربة', cls: 'warn' };
+  if (a.key) return { t: 'جاهز', cls: 'ok' };
+  return { t: 'محتاج مفتاح', cls: 'warn' };
+}
+
+function asstCard(a) {
+  var p = MJ.provOf(a.providerId);
+  var card = el('div', 'acard');
+  var av = el('div', 'av'); av.style.setProperty('--c', a.color || '#6d8cff'); av.textContent = String(a.name || 'م').charAt(0);
+  var info = el('div', 'info');
+  info.appendChild(el('b', null, a.name || 'بدون اسم'));
+  var st = asstStatus(a);
+  var sub = el('span', null, (p ? p.label : a.providerId) + (a.model ? ' · ' + a.model : ' · مفيش موديل'));
+  info.appendChild(sub);
+  card.appendChild(av); card.appendChild(info);
+  card.appendChild(el('span', 'badge ' + st.cls, st.t));
+  var ed = el('button', 'tinybtn', '✎');
+  ed.onclick = function () { openTeam(a.id); };
+  var del = el('button', 'tinybtn', '🗑');
+  del.onclick = function () {
+    if (!confirm('تحذف «' + (a.name || '') + '»؟')) return;
+    S.assistants = S.assistants.filter(function (x) { return x.id !== a.id; });
+    if (S.leaderId === a.id) S.leaderId = (S.assistants[0] || {}).id || null;
+    if (S.reviewerId === a.id) S.reviewerId = null;
+    MJ.save(); renderAll(); toast('اتشال');
+  };
+  card.appendChild(ed); card.appendChild(del);
+  return card;
+}
+
+function conductorBlock() {
+  var wrap = el('div', 'pcard');
+  var info = el('div', 'info');
+  info.appendChild(el('b', null, 'قائد المجلس'));
+  var l = el('select', 'inp');
+  l.style.marginTop = '4px';
+  l.appendChild(new Option('— اختار القائد —', ''));
+  var r = el('select', 'inp');
+  r.style.marginTop = '6px';
+  r.appendChild(new Option('بدون مراجع', ''));
+  MJ.S.assistants.forEach(function (a) {
+    l.appendChild(new Option(a.name || a.providerId, a.id));
+    r.appendChild(new Option(a.name || a.providerId, a.id));
+  });
+  l.value = S.leaderId || '';
+  r.value = S.reviewerId || '';
+  l.onchange = function () { S.leaderId = l.value || null; MJ.save(); renderFoot(); };
+  r.onchange = function () { S.reviewerId = r.value || null; MJ.save(); renderFoot(); };
+  info.appendChild(l); info.appendChild(r);
+  wrap.appendChild(info);
+  return wrap;
+}
+
+function renderTeam() {
+  var box = $('#teamList'); box.innerHTML = '';
+  if (S.mode === 'conductor') box.appendChild(conductorBlock());
+  if (!S.assistants.length) {
+    var h = el('div', 'note', 'لسه مفيش مساعدين. اضغط «مساعد جديد»، اختار المزوّد، وحط المفتاح.');
+    box.appendChild(h);
+  }
+  S.assistants.forEach(function (a) { box.appendChild(asstCard(a)); });
+  $('#groupNote').value = S.note || '';
+  renderProvList();
+}
+
+function renderProvList() {
+  var box = $('#provList'); box.innerHTML = '';
+  MJ.ORDER.forEach(function (id) {
+    var p = MJ.PROV[id];
+    var have = S.assistants.some(function (a) { return a.providerId === id && (a.key || id === 'demo'); });
+    var card = el('div', 'pcard');
+    var dot = el('div', 'dot' + (have ? ' ok' : ''));
+    var info = el('div', 'info');
+    info.appendChild(el('b', null, p.label));
+    info.appendChild(el('span', null, (p.tier === 'paid' ? 'مدفوع' : 'فيه طبقة مجانية') + (p.freeNote ? ' · ' + p.freeNote : '')));
+    card.appendChild(dot); card.appendChild(info);
+    if (p.keyUrl) {
+      var lk = el('a', 'btn small ghost', 'مفتاح');
+      lk.href = p.keyUrl; lk.target = '_blank'; lk.rel = 'noopener';
+      card.appendChild(lk);
+    }
+    var add = el('button', 'btn small', '＋');
+    add.onclick = function () { openTeam(null, id); };
+    card.appendChild(add);
+    box.appendChild(card);
+  });
+  var st = $('#regStatus');
+  var reg = MJ.registry;
+  if (reg && reg.payload) st.textContent = '· نسخة ' + (reg.payload.rev || '?') + (reg.verified === true ? ' · موقّعة ✓' : (reg.verified === null ? ' · التحقق مش متاح هنا' : ' · التوقيع مش سليم ⚠'));
+  else st.textContent = '· القايمة المدمجة';
+}
+
+var colorPick = MJ.COLORS[0];
+function renderColors() {
+  var box = $('#edColors'); box.innerHTML = '';
+  MJ.COLORS.forEach(function (c) {
+    var b = el('button', 'sw' + (c === colorPick ? ' on' : ''));
+    b.style.background = c;
+    b.onclick = function () { colorPick = c; renderColors(); };
+    box.appendChild(b);
+  });
+}
+
+function openTeam(editId, presetProvider) {
+  openSheet('#sheetTeam');
+  if (editId) return editAssistant(editId);
+  if (presetProvider) return editAssistant(null, presetProvider);
+  $('#editor').classList.add('hidden');
+}
+
+function editAssistant(id, presetProvider) {
+  editingId = id || null;
+  var a = id ? MJ.asstById(id) : null;
+  $('#editor').classList.remove('hidden');
+  $('#edName').value = a ? (a.name || '') : '';
+  var sel = $('#edProvider');
+  sel.innerHTML = '';
+  MJ.ORDER.forEach(function (pid) { sel.appendChild(new Option(MJ.PROV[pid].label, pid)); });
+  var pid = a ? a.providerId : (presetProvider || MJ.ORDER[0]);
+  sel.value = pid;
+  $('#edKey').value = a ? (a.key || '') : '';
+  $('#edModel').value = a ? (a.model || '') : '';
+  $('#edRole').value = a ? (a.role || '') : '';
+  $('#edBase').value = a ? (a.baseUrl || '') : '';
+  colorPick = a ? (a.color || MJ.COLORS[0]) : MJ.COLORS[S.assistants.length % MJ.COLORS.length];
+  renderColors();
+  onProviderChange();
+  $('#editor').scrollIntoView({ block: 'nearest' });
+}
+
+function onProviderChange() {
+  var pid = $('#edProvider').value;
+  var p = MJ.PROV[pid] || {};
+  $('#edBaseWrap').style.display = p.needsBase ? 'flex' : 'none';
+  if (!editingId) {
+    var nm = $('#edName');
+    if (!nm.value) nm.value = p.label || pid;
+    if (!$('#edModel').value && p.defaultModel) $('#edModel').value = p.defaultModel;
+  }
+  $('#edModelNote').textContent = (p.freeNote || '') + (p.suggest && p.suggest.length ? ' · مقترح: ' + p.suggest.slice(0, 3).join('، ') : '');
+  $('#edKeyLink').innerHTML = '';
+  if (p.keyUrl) {
+    var a2 = el('a', null, 'هات المفتاح من هنا: ' + p.keyUrl);
+    a2.href = p.keyUrl; a2.target = '_blank'; a2.rel = 'noopener'; a2.style.color = 'var(--acc)';
+    $('#edKeyLink').appendChild(a2);
+    $('#edKeyLink').appendChild(el('div', null, p.keyNote || ''));
+  }
+  $('#edModelPick').classList.add('hidden');
+}
+
+async function fetchModels() {
+  var pid = $('#edProvider').value;
+  var p = MJ.PROV[pid];
+  var key = $('#edKey').value.trim();
+  if (!p) return;
+  if (p.adapter !== 'demo' && !key) { toast('حط المفتاح الأول'); return; }
+  var base = $('#edBase').value.trim();
+  var prov = Object.assign({}, p, base ? { baseUrl: base.replace(/\/+$/, '') } : {});
+  var btn = $('#btnModels'); btn.disabled = true; btn.textContent = 'بجيب…';
+  try {
+    var list = await MJ.listModels(prov, key);
+    var pick = $('#edModelPick'); pick.innerHTML = '';
+    if (!list.length) { toast('المزوّد رجّع قايمة فاضية — اكتب اسم الموديل بنفسك'); }
+    list.forEach(function (m) { pick.appendChild(new Option(m.id + (m.free ? ' · مجاني' : ''), m.id)); });
+    pick.classList.toggle('hidden', !list.length);
+    pick.onchange = function () { $('#edModel').value = pick.value; };
+    if (list.length && !$('#edModel').value) $('#edModel').value = list[0].id;
+    toast(list.length + ' موديل');
+  } catch (e) {
+    toast((e && e.message) || 'فشل جلب الموديلات');
+  } finally { btn.disabled = false; btn.textContent = 'جيب الموديلات'; }
+}
+
+function saveAssistant() {
+  var pid = $('#edProvider').value;
+  var p = MJ.PROV[pid] || {};
+  var obj = editingId ? MJ.asstById(editingId) : { id: MJ.uid('a'), enabled: true };
+  obj.name = $('#edName').value.trim() || p.label || pid;
+  obj.providerId = pid;
+  obj.key = $('#edKey').value.trim();
+  obj.model = $('#edModel').value.trim();
+  obj.role = $('#edRole').value.trim();
+  obj.color = colorPick;
+  obj.baseUrl = p.needsBase ? $('#edBase').value.trim() : '';
+  if (p.needsBase && !/^https:\/\//i.test(obj.baseUrl)) { toast('العنوان لازم يبدأ بـ https'); return; }
+  if (!editingId) S.assistants.push(obj);
+  if (!S.leaderId) S.leaderId = obj.id;
+  MJ.save();
+  editingId = null;
+  $('#editor').classList.add('hidden');
+  renderAll();
+  toast('اتحفظ');
+}
+
+/* ---------------- chats ---------------- */
+function renderChats() {
+  var box = $('#chatList'); box.innerHTML = '';
+  if (!S.threads.length) { box.appendChild(el('div', 'note', 'مفيش محادثات محفوظة لسه.')); return; }
+  S.threads.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).forEach(function (t) {
+    var it = el('div', 'citem' + (t.id === S.currentId ? ' on' : ''));
+    var info = el('div', 'info');
+    info.appendChild(el('b', null, t.title || 'محادثة'));
+    info.appendChild(el('span', null, (t.items ? t.items.length : 0) + ' رسالة · ' + timeStr(t.updatedAt || t.createdAt)));
+    it.appendChild(info);
+    var del = el('button', 'tinybtn', '🗑');
+    del.onclick = function (ev) {
+      ev.stopPropagation();
+      if (!confirm('تحذف المحادثة دي؟')) return;
+      S.threads = S.threads.filter(function (x) { return x.id !== t.id; });
+      if (S.currentId === t.id) S.currentId = (S.threads[0] || {}).id || null;
+      MJ.save(); renderAll();
+    };
+    it.appendChild(del);
+    it.onclick = function () { S.currentId = t.id; MJ.save(); renderThread(); closeSheets(); };
+    box.appendChild(it);
+  });
+}
+
+/* ---------------- settings ---------------- */
+function renderSettings() {
+  $('#setVersion').textContent = 'مجلس ' + MJ.VERSION;
+  var reg = MJ.registry;
+  $('#setReg').textContent = reg && reg.payload ? ('نسخة ' + (reg.payload.rev || '?') + ' · ' + (reg.payload.date || '') + ' · ' + (reg.verified === true ? 'التوقيع سليم ✓' : (reg.verified === null ? 'التحقق مش متاح هنا' : 'التوقيع مش سليم ⚠'))) : 'القايمة المدمجة جوه التطبيق';
+}
+
+async function checkManifest() {
+  var out = $('#setManifest');
+  out.textContent = 'بيفحص…';
+  try {
+    var r = await MJ.checkManifest('manifest.json');
+    out.textContent = 'آخر إصدار منشور: ' + (r.payload.version || '?') + ' · ' + (r.verified === true ? 'التوقيع سليم ✓' : (r.verified === null ? 'التحقق مش متاح هنا' : 'التوقيع مش سليم ⚠'));
+  } catch (e) { out.textContent = 'مش قادر أقرأ المانيفست (' + ((e && e.message) || '') + ')'; }
+}
+
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type || 'application/json;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function exportAll() {
+  download('majlis-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'majlis', v: MJ.VERSION, state: S }, null, 1));
+  toast('نزلت النسخة الاحتياطية');
+}
+function exportChat() {
+  var t = MJ.thread();
+  if (!t || !t.items.length) { toast('مفيش محادثة'); return; }
+  var md = '# ' + (t.title || 'محادثة') + '\n\n';
+  t.items.forEach(function (it) {
+    md += '**' + (it.role === 'user' ? 'أنا' : (it.name || 'مساعد')) + '**' + (it.action ? ' _(' + it.action.label + ')_' : '') + '\n\n' + (it.text || ('✕ ' + (it.err || ''))) + '\n\n---\n\n';
+  });
+  download('majlis-chat.md', md, 'text/markdown;charset=utf-8');
+}
+function importAll(file) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    try {
+      var j = JSON.parse(fr.result);
+      var st = j.state || j;
+      if (!st || !Array.isArray(st.assistants)) throw new Error('ملف مش متوقع');
+      if (!confirm('هيتم استبدال البيانات الحالية بالنسخة الاحتياطية. تكمل؟')) return;
+      localStorage.setItem('majlis2.v1', JSON.stringify(st));
+      location.reload();
+    } catch (e) { toast('الملف مش صالح'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------------- render ---------------- */
+function renderFoot() {
+  $('#footLeft').textContent = busy ? 'بيشتغل…' : statusLine();
+  $('#footRight').textContent = 'v' + MJ.VERSION;
+  $('#noKeyBadge').classList.toggle('hidden', MJ.hasAnyKey() || !S.assistants.length);
+  var ready = MJ.readyAsst().length;
+  $('#subtitle').textContent = ready ? (ready + ' مساعد جاهز · ' + (S.mode === 'group' ? 'وضع جروب' : 'وضع قائد')) : 'مساعدين في محادثة واحدة';
+}
+
+function renderModes() {
+  $$('#segMode button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === S.mode); });
+  $('#modeHint').textContent = S.mode === 'group' ? 'كل المساعدين يردوا واحد ورا التاني' : 'واحد يرد وبعدين مراجع يصححه';
+}
+
+function renderChips() {
+  var box = $('#chips'); box.innerHTML = '';
+  ACTIONS.forEach(function (a) {
+    var b = el('button', 'chip' + (action && action.id === a.id ? ' on' : ''), a.label);
+    b.onclick = function () { setAction(action && action.id === a.id ? null : a); };
+    box.appendChild(b);
+  });
+}
+function setAction(a) {
+  action = a;
+  renderChips();
+  if (a) toast('هيتطبق: ' + a.label);
+}
+
+function renderAll() {
+  renderModes(); renderThread(); renderTeam(); renderChats(); renderSettings(); renderFoot(); renderChips();
+}
+
+/* ---------------- boot ---------------- */
+function autosize() {
+  var t = $('#input');
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight, 132) + 'px';
+}
+
+function bind() {
+  $('#btnSend').onclick = send;
+  $('#btnStop').onclick = stop;
+  $('#input').addEventListener('input', autosize);
+  $('#input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+  });
+  $('#btnTeam').onclick = function () { openTeam(null); };
+  $('#btnChats').onclick = function () { renderChats(); openSheet('#sheetChats'); };
+  $('#btnNew').onclick = function () { MJ.newThread(); renderAll(); toast('محادثة جديدة'); };
+  $('#btnNew2').onclick = function () { MJ.newThread(); renderAll(); closeSheets(); };
+  $('#btnSettings') && ($('#btnSettings').onclick = function () { renderSettings(); openSheet('#sheetSettings'); });
+  $('#scrim').onclick = closeSheets;
+  $$('[data-close]').forEach(function (b) { b.onclick = closeSheets; });
+  $$('#segMode button').forEach(function (b) {
+    b.onclick = function () { S.mode = b.dataset.mode; MJ.save(); renderModes(); renderTeam(); renderFoot(); };
+  });
+  $('#btnAddAsst').onclick = function () { editAssistant(null); };
+  $('#edProvider').onchange = onProviderChange;
+  $('#btnModels').onclick = fetchModels;
+  $('#btnSaveAsst').onclick = saveAssistant;
+  $('#btnCancelAsst').onclick = function () { editingId = null; $('#editor').classList.add('hidden'); };
+  $('#groupNote').oninput = function () { S.note = $('#groupNote').value; MJ.save(); };
+  $('#btnRegReload').onclick = async function () {
+    try { await MJ.loadRegistry('providers.v2.json'); renderTeam(); toast(MJ.registry && MJ.registry.verified === true ? 'القايمة اتحدثت والتوقيع سليم ✓' : 'القايمة اتقرأت — التوقيع مش متأكد منه'); }
+    catch (e) { toast((e && e.message) || 'فشل تحديث القايمة'); }
+  };
+  $('#btnManifest').onclick = checkManifest;
+  $('#btnExport').onclick = exportAll;
+  $('#btnExportChat').onclick = exportChat;
+  $('#btnImport').onclick = function () { $('#fileImport').click(); };
+  $('#fileImport').onchange = function (e) { if (e.target.files && e.target.files[0]) importAll(e.target.files[0]); };
+  $('#btnWipe').onclick = function () {
+    if (!confirm('هيتم مسح كل حاجة من الجهاز: المساعدين والمفاتيح والمحادثات. متأكد؟')) return;
+    localStorage.removeItem('majlis2.v1'); localStorage.removeItem('majlis2.v1.registry'); location.reload();
+  };
+}
+
+async function boot() {
+  MJ.buildProviders();
+  bind();
+  renderAll();
+  try {
+    var reg = await MJ.loadRegistry('providers.v2.json');
+    renderTeam(); renderSettings();
+    if (!reg.verified) console.warn('registry signature not verified');
+  } catch (e) { /* نكمل بالقايمة المدمجة */ }
+  checkManifest();
+  if (!MJ.hasAnyKey() && !S.assistants.length) $('#footLeft').textContent = 'ابدأ: ضيف مساعد أو جرّب بمثال';
+  window.MJ_READY = true;
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+
+</script>
+</body>
+</html>
