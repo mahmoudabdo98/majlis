@@ -131,7 +131,8 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 12px 8px;display:flex
 .acard .info{flex:1;min-width:0}
 .acard .info b{display:block;font-size:13.5px}
 .acard .info span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tinybtn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.tinybtn{min-width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.tinybtn.wide{width:auto;padding:0 9px;font-size:11.5px}
 .tinybtn:active{transform:scale(.94)}
 
 /* form */
@@ -969,9 +970,9 @@ function asstCard(a) {
   info.appendChild(sub);
   card.appendChild(av); card.appendChild(info);
   card.appendChild(el('span', 'badge ' + st.cls, st.t));
-  var ed = el('button', 'tinybtn', '✎');
+  var ed = el('button', 'tinybtn wide', 'تعديل');
   ed.onclick = function () { openTeam(a.id); };
-  var del = el('button', 'tinybtn', '🗑');
+  var del = el('button', 'tinybtn wide', 'حذف');
   del.onclick = function () {
     if (!confirm('تحذف «' + (a.name || '') + '»؟')) return;
     S.assistants = S.assistants.filter(function (x) { return x.id !== a.id; });
@@ -1157,7 +1158,7 @@ function renderChats() {
     info.appendChild(el('b', null, t.title || 'محادثة'));
     info.appendChild(el('span', null, (t.items ? t.items.length : 0) + ' رسالة · ' + timeStr(t.updatedAt || t.createdAt)));
     it.appendChild(info);
-    var del = el('button', 'tinybtn', '🗑');
+    var del = el('button', 'tinybtn wide', 'حذف');
     del.onclick = function (ev) {
       ev.stopPropagation();
       if (!confirm('تحذف المحادثة دي؟')) return;
@@ -1227,7 +1228,7 @@ function importAll(file) {
 function renderFoot() {
   $('#footLeft').textContent = busy ? 'بيشتغل…' : statusLine();
   $('#footRight').textContent = 'v' + MJ.VERSION;
-  $('#noKeyBadge').classList.toggle('hidden', MJ.hasAnyKey() || !S.assistants.length);
+  $('#noKeyBadge').classList.toggle('hidden', !(S.assistants.length && MJ.readyAsst().length === 0));
   var ready = MJ.readyAsst().length;
   $('#subtitle').textContent = ready ? (ready + ' مساعد جاهز · ' + (S.mode === 'group' ? 'وضع جروب' : 'وضع قائد')) : 'مساعدين في محادثة واحدة';
 }
