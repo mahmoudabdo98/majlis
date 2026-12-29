@@ -61,6 +61,11 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 12px 8px;display:flex
 .msg.me{flex-direction:row-reverse}
 .av{width:32px;height:32px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;font-weight:700;font-size:14px;
   color:#08101f;background:var(--c,#6d8cff);box-shadow:0 3px 10px #0006}
+.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.who{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11px}
+.who b{font-size:12.5px;color:var(--c,#6d8cff)}
+.who .tm{color:var(--dim);font-size:10px;margin-inline-start:auto}
+.msg.me .who b{color:#9fb3d9}
 .msg .body{max-width:min(78%,600px);min-width:0;flex:0 1 auto}
 .meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:3px;flex-wrap:wrap}
 .msg.me .meta{justify-content:flex-end}
@@ -180,10 +185,10 @@ textarea.inp{resize:vertical;min-height:62px;line-height:1.6}
       <i id="subtitle">مساعدين في محادثة واحدة</i>
     </div>
     <span class="badge hidden" id="noKeyBadge">مفيش مفتاح</span>
-    <button class="hbtn" id="btnChats" title="المحادثات" aria-label="المحادثات">☰</button>
-    <button class="hbtn" id="btnTeam" title="المساعدين" aria-label="المساعدين">◍</button>
-    <button class="hbtn" id="btnNew" title="محادثة جديدة" aria-label="محادثة جديدة">＋</button>
-    <button class="hbtn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات">⚙</button>
+    <button class="hbtn" id="btnChats" title="المحادثات" aria-label="المحادثات"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="hbtn" id="btnTeam" title="المساعدين" aria-label="المساعدين"><svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.6 19c.3-2.4 1.6-3.8 3.4-3.8 1.4 0 2.3.9 2.7 2.4"/></svg></button>
+    <button class="hbtn" id="btnNew" title="محادثة جديدة" aria-label="محادثة جديدة"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="hbtn" id="btnSettings" title="الإعدادات" aria-label="الإعدادات"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1"/></svg></button>
   </header>
 
   <div class="modes">
@@ -200,8 +205,8 @@ textarea.inp{resize:vertical;min-height:62px;line-height:1.6}
     <div class="chips" id="chips"></div>
     <div class="inputrow">
       <textarea id="input" rows="1" placeholder="اكتب رسالتك…"></textarea>
-      <button class="sendbtn" id="btnSend" aria-label="إرسال">↑</button>
-      <button class="sendbtn stop hidden" id="btnStop" aria-label="إيقاف">■</button>
+      <button class="sendbtn" id="btnSend" aria-label="إرسال"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
+      <button class="sendbtn stop hidden" id="btnStop" aria-label="إيقاف"><svg class="ico" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg></button>
     </div>
     <div class="foot">
       <span id="footLeft">جاهز</span>
@@ -213,10 +218,10 @@ textarea.inp{resize:vertical;min-height:62px;line-height:1.6}
 <div class="scrim" id="scrim"></div>
 
 <section class="sheet" id="sheetTeam" aria-label="المساعدين">
-  <div class="sh"><h3>المساعدين</h3><button class="x" data-close>✕</button></div>
+  <div class="sh"><h3>المساعدين</h3><button class="x" data-close aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sc">
     <div id="teamList"></div>
-    <button class="btn primary" id="btnAddAsst">＋ مساعد جديد</button>
+    <button class="btn primary" id="btnAddAsst">إضافة مساعد</button>
 
     <div id="editor" class="hidden" style="display:flex;flex-direction:column;gap:10px">
       <div class="hr"></div>
@@ -255,15 +260,15 @@ textarea.inp{resize:vertical;min-height:62px;line-height:1.6}
 </section>
 
 <section class="sheet" id="sheetChats" aria-label="المحادثات">
-  <div class="sh"><h3>المحادثات</h3><button class="x" data-close>✕</button></div>
+  <div class="sh"><h3>المحادثات</h3><button class="x" data-close aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sc">
-    <button class="btn primary" id="btnNew2">＋ محادثة جديدة</button>
+    <button class="btn primary" id="btnNew2">محادثة جديدة</button>
     <div id="chatList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </section>
 
 <section class="sheet" id="sheetSettings" aria-label="الإعدادات">
-  <div class="sh"><h3>الإعدادات</h3><button class="x" data-close>✕</button></div>
+  <div class="sh"><h3>الإعدادات</h3><button class="x" data-close aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sc">
     <div class="pcard"><div class="info"><b>الإصدار</b><span id="setVersion">2.0.0</span></div></div>
     <div class="pcard"><div class="info"><b>التحديث الموقّع</b><span id="setManifest">بيفحص…</span></div><button class="btn small" id="btnManifest">افحص</button></div>
@@ -491,7 +496,7 @@ MJ.listModels = async function (prov, key) {
 function demoReply(asst, text) {
   var n = (asst.name || 'مساعد');
   var head = 'أنا ' + n + ' (وضع التجربة — مفيش مفتاح متربوط).';
-  var tail = '\n\nده رد تجريبي بس عشان تشوف شكل المجلس. ضيف مفتاح من ⚙/المساعدين عشان الردود تبقى حقيقية.';
+  var tail = '\n\nده رد تجريبي بس عشان تشوف شكل المجلس. ضيف مفتاح من صفحة المساعدين عشان الردود تبقى حقيقية.';
   var t = String(text || '').trim().slice(0, 220);
   var body = 'وصلتني رسالتك: «' + t + '».';
   if (/اختصار|لخص|تلخيص/.test(text)) body = 'أقدر ألخص لك اللي جاي في ٣ نقط:\n١) الفكرة الأساسية.\n٢) أهم تفصيلة.\n٣) الخطوة اللي بعدها.';
@@ -672,7 +677,7 @@ function emptyState() {
     w.appendChild(el('h2', null, 'مجلس فاضي'));
     w.appendChild(el('p', null, 'ضيف مساعد واحد بمفتاح، أو جرّب المجلس بوضع التجربة عشان تشوف شكله قبل ما تدخل أي مفتاح.'));
     var row = el('div', 'row');
-    var b1 = el('button', 'btn primary', '＋ ضيف مساعد');
+    var b1 = el('button', 'btn primary', 'إضافة مساعد');
     b1.onclick = function () { openTeam(null); };
     var b2 = el('button', 'btn ghost', 'جرّب بمثال');
     b2.onclick = demoStart;
@@ -698,18 +703,20 @@ function emptyState() {
 function msgNode(it) {
   var d = el('div', 'msg ' + (it.role === 'user' ? 'me' : 'a') + (it.err ? ' err' : ''));
   d.dataset.id = it.id;
+  d.style.setProperty('--c', it.role === 'user' ? '#9fb3d9' : (it.color || '#6d8cff'));
   var av = el('div', 'av');
   av.style.setProperty('--c', it.role === 'user' ? '#3a4b6b' : (it.color || '#6d8cff'));
   av.textContent = it.role === 'user' ? 'م' : String(it.name || 'م').trim().charAt(0);
   var body = el('div', 'body');
-  var meta = el('div', 'meta');
-  meta.appendChild(el('b', null, it.role === 'user' ? 'أنا' : (it.name || 'مساعد')));
-  if (it.role === 'assistant' && it.model) meta.appendChild(el('span', 'mdl', it.model));
-  if (it.ms) meta.appendChild(el('span', null, (it.ms / 1000).toFixed(1) + 'ث'));
-  meta.appendChild(el('time', null, timeStr(it.ts)));
-  body.appendChild(meta);
-  if (it.action) body.appendChild(el('div', 'act-tag', it.action.label));
   var txt = el('div', 'txt');
+  var who = el('div', 'who');
+  who.appendChild(el('b', null, it.role === 'user' ? 'أنا' : (it.name || 'مساعد')));
+  if (it.role === 'assistant' && it.model) who.appendChild(el('span', 'mdl', it.model));
+  who.appendChild(el('span', 'tm', timeStr(it.ts)));
+  txt.appendChild(who);
+  if (it.action) txt.appendChild(el('div', 'act-tag', it.action.label));
+  var core = el('div', 'core');
+  txt.appendChild(core);
   body.appendChild(txt);
   var acts = el('div', 'acts');
   body.appendChild(acts);
@@ -719,29 +726,30 @@ function msgNode(it) {
 }
 
 function renderItem(node, it) {
-  var txt = $('.txt', node), acts = $('.acts', node);
+  var core = $('.core', node), acts = $('.acts', node);
+  if (!core) return;
   node.classList.toggle('err', !!it.err);
   if (it.pending) {
-    txt.innerHTML = '';
+    core.innerHTML = '';
     var dots = el('div', 'dots');
     dots.appendChild(el('i')); dots.appendChild(el('i')); dots.appendChild(el('i'));
     var lab = el('span', null, 'بيكتب…');
     dots.appendChild(lab);
-    txt.appendChild(dots);
+    core.appendChild(dots);
     node.dataset.typing = '1';
     node._t0 = node._t0 || Date.now();
     clearInterval(node._tick);
     node._tick = setInterval(function () {
       if (!node.isConnected) { clearInterval(node._tick); return; }
-      var s = Math.round((Date.now() - node._t0) / 1000);
-      lab.textContent = 'بيكتب… ' + s + 'ث';
+      var s2 = Math.round((Date.now() - node._t0) / 1000);
+      lab.textContent = 'بيكتب… ' + s2 + 'ث';
     }, 1000);
     acts.innerHTML = '';
     return;
   }
   clearInterval(node._tick); delete node.dataset.typing;
-  txt.textContent = it.err ? ('✕ ' + it.err) : it.text;
-  txt.dir = 'auto';
+  core.textContent = it.err ? ('خطأ: ' + it.err) : it.text;
+  core.dir = 'auto';
   acts.innerHTML = '';
   if (!it.err && it.text) {
     var cp = el('button', null, 'نسخ');
@@ -800,7 +808,7 @@ function setBusy(on) {
 }
 function statusLine() {
   var r = MJ.readyAsst().length;
-  if (!S.assistants.length) return 'مفيش مساعدين — اضغط ◍';
+  if (!S.assistants.length) return 'مفيش مساعدين — افتح المساعدين';
   if (!r) return 'مفيش مفتاح — المساعدين مش جاهزين';
   return r + ' مساعد جاهز · ' + (S.mode === 'group' ? 'جروب' : 'قائد');
 }
@@ -1035,14 +1043,14 @@ function renderProvList() {
       lk.href = p.keyUrl; lk.target = '_blank'; lk.rel = 'noopener';
       card.appendChild(lk);
     }
-    var add = el('button', 'btn small', '＋');
+    var add = el('button', 'btn small', 'إضافة');
     add.onclick = function () { openTeam(null, id); };
     card.appendChild(add);
     box.appendChild(card);
   });
   var st = $('#regStatus');
   var reg = MJ.registry;
-  if (reg && reg.payload) st.textContent = '· نسخة ' + (reg.payload.rev || '?') + (reg.verified === true ? ' · موقّعة ✓' : (reg.verified === null ? ' · التحقق مش متاح هنا' : ' · التوقيع مش سليم ⚠'));
+  if (reg && reg.payload) st.textContent = '· نسخة ' + (reg.payload.rev || '?') + (reg.verified === true ? ' · موقّعة' : (reg.verified === null ? ' · التحقق مش متاح هنا' : ' · التوقيع مش سليم'));
   else st.textContent = '· القايمة المدمجة';
 }
 
@@ -1176,7 +1184,7 @@ function renderChats() {
 function renderSettings() {
   $('#setVersion').textContent = 'مجلس ' + MJ.VERSION;
   var reg = MJ.registry;
-  $('#setReg').textContent = reg && reg.payload ? ('نسخة ' + (reg.payload.rev || '?') + ' · ' + (reg.payload.date || '') + ' · ' + (reg.verified === true ? 'التوقيع سليم ✓' : (reg.verified === null ? 'التحقق مش متاح هنا' : 'التوقيع مش سليم ⚠'))) : 'القايمة المدمجة جوه التطبيق';
+  $('#setReg').textContent = reg && reg.payload ? ('نسخة ' + (reg.payload.rev || '?') + ' · ' + (reg.payload.date || '') + ' · ' + (reg.verified === true ? 'التوقيع سليم' : (reg.verified === null ? 'التحقق مش متاح هنا' : 'التوقيع مش سليم'))) : 'القايمة المدمجة جوه التطبيق';
 }
 
 async function checkManifest() {
@@ -1184,7 +1192,7 @@ async function checkManifest() {
   out.textContent = 'بيفحص…';
   try {
     var r = await MJ.checkManifest('manifest.json');
-    out.textContent = 'آخر إصدار منشور: ' + (r.payload.version || '?') + ' · ' + (r.verified === true ? 'التوقيع سليم ✓' : (r.verified === null ? 'التحقق مش متاح هنا' : 'التوقيع مش سليم ⚠'));
+    out.textContent = 'آخر إصدار منشور: ' + (r.payload.version || '?') + ' · ' + (r.verified === true ? 'التوقيع سليم' : (r.verified === null ? 'التحقق مش متاح هنا' : 'التوقيع مش سليم'));
   } catch (e) { out.textContent = 'مش قادر أقرأ المانيفست (' + ((e && e.message) || '') + ')'; }
 }
 
@@ -1205,7 +1213,7 @@ function exportChat() {
   if (!t || !t.items.length) { toast('مفيش محادثة'); return; }
   var md = '# ' + (t.title || 'محادثة') + '\n\n';
   t.items.forEach(function (it) {
-    md += '**' + (it.role === 'user' ? 'أنا' : (it.name || 'مساعد')) + '**' + (it.action ? ' _(' + it.action.label + ')_' : '') + '\n\n' + (it.text || ('✕ ' + (it.err || ''))) + '\n\n---\n\n';
+    md += '**' + (it.role === 'user' ? 'أنا' : (it.name || 'مساعد')) + '**' + (it.action ? ' _(' + it.action.label + ')_' : '') + '\n\n' + (it.text || ('خطأ: ' + (it.err || ''))) + '\n\n---\n\n';
   });
   download('majlis-chat.md', md, 'text/markdown;charset=utf-8');
 }
@@ -1287,7 +1295,7 @@ function bind() {
   $('#btnCancelAsst').onclick = function () { editingId = null; $('#editor').classList.add('hidden'); };
   $('#groupNote').oninput = function () { S.note = $('#groupNote').value; MJ.save(); };
   $('#btnRegReload').onclick = async function () {
-    try { await MJ.loadRegistry('providers.v2.json'); renderTeam(); toast(MJ.registry && MJ.registry.verified === true ? 'القايمة اتحدثت والتوقيع سليم ✓' : 'القايمة اتقرأت — التوقيع مش متأكد منه'); }
+    try { await MJ.loadRegistry('providers.v2.json'); renderTeam(); toast(MJ.registry && MJ.registry.verified === true ? 'القايمة اتحدثت والتوقيع سليم' : 'القايمة اتقرأت — التوقيع مش متأكد منه'); }
     catch (e) { toast((e && e.message) || 'فشل تحديث القايمة'); }
   };
   $('#btnManifest').onclick = checkManifest;
