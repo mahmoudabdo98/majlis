@@ -248,8 +248,8 @@
     "chatPath": "/chat/completions",
     "modelsPath": "/models",
     "keyUrl": "https://github.com/settings/tokens",
-    "keyNote": "توكن GitHub (Personal access token) بصلاحية قراءة الموديلات. بيتعمل من الإعدادات → Developer settings.",
-    "freeNote": "موديلات كتير مجانية بحدود استخدام يومية مع توكن GitHub.",
+    "keyNote": "توكن GitHub (Personal access token). ملاحظة: GitHub Models مش بيسمح بنداء من صفحة ويب، فممكن يفشل هنا.",
+    "freeNote": "موديلات مجانية بحدود مع توكن GitHub — بس السيرفر مش بيسمح بالنداء من المتصفح (CORS)، فالتطبيق ممكن يرفضه.",
     "defaultModel": "",
     "suggest": []
    },
@@ -324,5 +324,5 @@
    }
   ]
  },
- "sig": "diHrud/tvYs1f6RKlBQnasozcJavGHdA5LMeF8HXk3b6YPSWmxkZGIr78AAQZpVVVqtFKQA+Gf4/wDs3C5RFDQ=="
+ "sig": "sIDOw9OK30OS/kPTpWx2KPENqK05/pGMNXDH6Jrc/cxlylIP7AqvqEhfiBwrBrwTEXnYrLdKPKz/ciBzPCQDBg=="
 }
